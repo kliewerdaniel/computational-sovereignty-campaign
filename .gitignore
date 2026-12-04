@@ -1,0 +1,4 @@
+work_video/
+__pycache__/
+*.pyc
+.DS_Store
