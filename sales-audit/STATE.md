@@ -1,7 +1,7 @@
 # SALES AUDIT STATE (max 30 lines)
-done: P0-P6 complete; proposals written; demo BUILT+RUN+VERIFIED (run-02, 7/7 claims, independent re-check); /go/amazon IMPLEMENTED on branch feat/go-amazon-redirect (site-code 413e7af, gates green, 302 verified live, NOT pushed); flagship essay staged; X thread draft d6; ledger created (campaigns/ledger.md)
+done: P0-P6 complete; proposals written; demo BUILT+RUN+VERIFIED (run-02, 7/7 claims, independent re-check); /go/amazon MERGED to main (413e7af) + production-verified; essay STAGED on branch post/governed-demo-essay (9cd412d, NOT merged); security upgrade done (Next 16.5.0 + cross-spawn fix, draft PR #18, CI fully green); flagship essay staged; X thread draft d6; ledger created (campaigns/ledger.md)
 decisions: KDP counts start now (author); no analytics; redirect=YES (branch-ready); banner fixes=YES; email capture=NO
-next: author go to (a) push/merge site branch, (b) stage demo+essay post for publish, (c) start weekly loop
+next: author go to (a) merge essay branch + push campaign repo (essay points at the demo repo — push it first), (b) merge PR #18 (restores green CI on main), (c) external channel authorization, (d) start weekly loop
 blockers: none
 open questions: none; author to fill weekly-metrics.csv units
 
