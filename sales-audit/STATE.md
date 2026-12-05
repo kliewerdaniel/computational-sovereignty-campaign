@@ -1,7 +1,7 @@
 # SALES AUDIT STATE (max 30 lines)
-done: P0-P6 complete; proposals written; demo BUILT+RUN+VERIFIED (run-02, 7/7 claims, independent re-check); /go/amazon MERGED to main (413e7af) + production-verified; essay STAGED on branch post/governed-demo-essay (9cd412d, NOT merged); security upgrade done (Next 16.5.0 + cross-spawn fix, draft PR #18, CI fully green); flagship essay staged; X thread draft d6; ledger created (campaigns/ledger.md)
+done: P0-P6 complete; proposals written; demo BUILT+RUN+VERIFIED (run-02, 7/7 claims, independent re-check); /go/amazon MERGED + production-verified; essay PUBLISHED 2026-12-05 (ee43ef5, browser-verified, CI green); security upgrade MERGED (PR #18: Next 16.5.0 + cross-spawn, CI green); campaign repo pushed (4114158); X thread d6 drafted; ledger created (campaigns/ledger.md)
 decisions: KDP counts start now (author); no analytics; redirect=YES (branch-ready); banner fixes=YES; email capture=NO
-next: author go to (a) merge essay branch + push campaign repo (essay points at the demo repo — push it first), (b) merge PR #18 (restores green CI on main), (c) external channel authorization, (d) start weekly loop
+next: (a) xurl one-time auth by author (X thread d6 ready), (b) dev.to + Reddit credentials (none exist), (c) optional: owner-verified BOOK_LINKS entry for the essay context CTA, (d) start weekly loop
 blockers: none
 open questions: none; author to fill weekly-metrics.csv units
 
