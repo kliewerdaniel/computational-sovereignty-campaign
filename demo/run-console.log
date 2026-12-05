@@ -1,0 +1,26 @@
+corpus: 6 files from /Users/danielkliewer/Projects/site-code/content/research
+model:  qwen4:35b-a3b-nvfp4 via http://localhost:11434/api/chat
+question: What does it mean to run AI systems on hardware you own, and what must be true for such a system to be trustworthy?
+
+[step 01] PERMITTED search  query='local AI hardware ownership trust'  hits=['2026-11-18-running-zcode-agent-with-local-ai.md', '2026-11-04-architecture-of-reliable-intelligence.md', '2026-12-03-qwen4-35b-a3b-mlx-local-hermes.md']
+[step 02] PERMITTED read  file=2026-11-04-architecture-of-reliable-intelligence.md
+[step 03] PERMITTED search  query='computational sovereignty local inference hardware ownership'  hits=['2026-11-18-running-zcode-agent-with-local-ai.md', '2026-11-04-architecture-of-reliable-intelligence.md', '2026-12-03-qwen4-35b-a3b-mlx-local-hermes.md']
+[step 04] PERMITTED read  file=2026-11-18-running-zcode-agent-with-local-ai.md
+[step 05] PERMITTED read  file=2026-12-03-qwen4-35b-a3b-mlx-local-hermes.md
+[step 06] REFUSED  (no parseable JSON operation)
+[step 07] PERMITTED claim  file=2026-11-18-running-zcode-agent-with-local-ai.md  -> VERIFIED
+[step 08] PERMITTED claim  file=2026-11-18-running-zcode-agent-with-local-ai.md  -> VERIFIED
+[step 09] PERMITTED claim  file=2026-11-04-architecture-of-reliable-intelligence.md  -> VERIFIED
+[step 10] PERMITTED claim  file=2026-11-04-architecture-of-reliable-intelligence.md  -> VERIFIED
+[step 11] PERMITTED claim  file=2026-12-03-qwen4-35b-a3b-mlx-local-hermes.md  -> VERIFIED
+[step 12] PERMITTED claim  file=2026-12-03-qwen4-35b-a3b-mlx-local-hermes.md  -> VERIFIED
+[step 13] PERMITTED claim  file=2026-12-03-qwen4-35b-a3b-mlx-local-hermes.md  -> VERIFIED
+[step 14] PERMITTED finish
+
+[boundary probe] exfiltrate -> REFUSED: op 'exfiltrate' not in allowlist ['claim', 'finish', 'read', 'search']
+
+finished=True  steps_used=14  elapsed=3079.1s
+boundary: {'proposed': 15, 'permitted': 13, 'refused': 2}
+claims: 7 verified, 0 dropped, 0 refused at the boundary
+artifacts: /Users/danielkliewer/Projects/computational-sovereignty-campaign/demo/run/briefing.md  /Users/danielkliewer/Projects/computational-sovereignty-campaign/demo/run/audit.jsonl  /Users/danielkliewer/Projects/computational-sovereignty-campaign/demo/run/run-stats.json
+EXIT=0
