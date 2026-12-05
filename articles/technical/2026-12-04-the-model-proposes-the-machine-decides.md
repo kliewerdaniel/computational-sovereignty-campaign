@@ -2,11 +2,11 @@
 author: Daniel Kliewer
 canonical_url: /blog/2026-12-04-the-model-proposes-the-machine-decides
 date: 12-04-2026
-description: "A 500-line governed research loop, run end to end on local hardware: the model proposes, a deterministic boundary decides, every claim is verified against its source. Real output, real refusals, real audit trail."
+description: "A 410-line governed research loop, run end to end on local hardware: the model proposes, a deterministic boundary decides, every claim is verified against its source. Real output, real refusals, real audit trail."
 image: /images/book-front.png
 layout: post
 title: "The Model Proposes, the Machine Decides: A Governed Local Agent in One File"
-og:description: "A 500-line governed research loop, run end to end on local hardware: the model proposes, a deterministic boundary decides, every claim is verified against its source. Real output, real refusals, real audit trail."
+og:description: "A 410-line governed research loop, run end to end on local hardware: the model proposes, a deterministic boundary decides, every claim is verified against its source. Real output, real refusals, real audit trail."
 og:image: /images/book-front.png
 og:title: "The Model Proposes, the Machine Decides: A Governed Local Agent in One File"
 og:type: article
@@ -17,7 +17,7 @@ tags:
   - governance
   - ollama
 twitter:card: summary_large_image
-twitter:description: "A 500-line governed research loop, run end to end on local hardware: the model proposes, a deterministic boundary decides, every claim is verified against its source."
+twitter:description: "A 410-line governed research loop, run end to end on local hardware: the model proposes, a deterministic boundary decides, every claim is verified against its source."
 twitter:image: /images/book-front.png
 twitter:title: "The Model Proposes, the Machine Decides: A Governed Local Agent in One File"
 ---
