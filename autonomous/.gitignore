@@ -1,0 +1,4 @@
+clips/
+frames/check*
+__pycache__/
+*.pyc

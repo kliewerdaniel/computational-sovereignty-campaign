@@ -1,0 +1,4 @@
+date,asset,channel,utm_source,views,engagement,link_clicks,sample_visits,amazon_product_visits,confirmed_units,notes
+2026-12-08,cycle01-video,github-repo,,,,,,,0,,Baseline: published to GitHub branch only; no sales analytics access; units NOT inferred
+2026-12-08,post1-6,social-staged,bluesky_cycle01,,,,,,,0,,Prepared not posted: Bluesky MCP read-only; X xurl author auth pending (STATE.md)
+2026-12-08,articles-2,website-staged,site_cycle01,,,,,,,0,,Staged in site-code frontmatter format; live publish = next site-code cycle

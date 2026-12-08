@@ -1,0 +1,13 @@
+PASS  Runtimes separate proposal from permission.
+      -> span verified sha256:722ffda9a0e35f2d in site
+PASS  The book has 24 chapters.
+      -> span verified sha256:a50a9719772c38d3 in book
+FAIL  The book has 40 chapters.
+      -> evidence span NOT FOUND in source (misquote or invention)
+FAIL  The book endorses a specific cloud vendor.
+      -> evidence span NOT FOUND in source (misquote or invention)
+PASS  Working code throughout.
+      -> span verified sha256:4df41280627f0b4f in book
+
+supported 3/5 — failures are the point: unsupported claims do not ship.
+OK
