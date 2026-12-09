@@ -1,0 +1,16 @@
+Runtime identity receipt — cases
+------------------------------------------------------------------------------
+[PASS] honest receipt
+       chain_verify=True  anchor_match=True  (baseline: chain intact and matches pinned head)
+[PASS] tampered decision
+       chain_verify=False  anchor_match=False  (flip release->deny; row hash no longer commits to the entry)
+[PASS] deleted middle row
+       chain_verify=False  anchor_match=False  (drop the tool-call row; the next row still points at its hash)
+[PASS] deleted final row
+       chain_verify=True  anchor_match=False  (chain alone stays intact: the completeness gap. The anchor catches it)
+[PASS] rewritten + rechained
+       chain_verify=True  anchor_match=False  (attacker recomputes the whole chain; only the external anchor detects it)
+------------------------------------------------------------------------------
+cases: 5/5 as expected
+chain head (honest): b200c30ce00cbb1158386ff62367c8f8...
+integrity = chain can detect edits; completeness needs an anchor outside the log.

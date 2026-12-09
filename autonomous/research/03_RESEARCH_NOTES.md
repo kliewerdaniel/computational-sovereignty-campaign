@@ -37,3 +37,33 @@
 - Vox Qwen3-TTS :7860 up (voice Me.wav used by existing pipeline). Qwen Image :8787 DOWN.
 - ffmpeg 9.0.2 + Pillow 10.4 present. gh logged in as kliewerdaniel (repo, workflow).
 - Exa/Tavily: MISSING_CREDENTIAL. Bluesky MCP: read-only. Telegram MCP: read-only by design.
+
+## Cycle 02 (2026-12-09) — live thread check, not a restart
+1. HF 190833 (2026-10-20): 4 answers, 103 views, last 2026-10-27. Answer 5 separates
+   model/runtime, authority+task package, candidate output, and the independent decision,
+   and asks whether a reviewer can reconstruct why a result was authorized. Demo 3 tests
+   exactly that record plus its failure modes: tamper, middle deletion, final deletion
+   (chain intact = completeness gap), rewrite+rechain (anchor mismatch). Reply drafted in
+   social/posts-cycle02.md; no HF write path verified, so staged.
+2. HN 50797510 "They are vibecoding in the field": 69 points, 33 comments, ~1 hour old.
+   Active but generalist; the cycle-01 draft's book plug would be drive-by. Held.
+3. HN 50800677 TCP port hijack: 83 points, 2 comments, ~35 minutes old. Writeup read:
+   CVE-2026-143532, kernels v4.11–v7.4-rc3, fixed 7.4-rc4 and stable 6.1.194 / 6.6.164 /
+   6.12.121 / 6.18.67 / 7.3.8. Exploit shape: victim on 0.0.0.0 with no IPv6 listener;
+   IPv6-only SO_REUSEPORT seed, then dual-stack per-interface/per-CPU sockets. Comment
+   drafted with the `ss -ltn` exposure check; HN login is interactive, so staged.
+4. HN 47079460 "Ask HN: runtime logs defensible under adversarial audit": 9 months old,
+   1 point, 1 comment — dormant, not a posting target. Read for the questions
+   (canonicalization, RFC 3161 vs multi-witness, replayability, scale); demo3 answers
+   the integrity/completeness half concretely.
+5. HN 48818098 "Show HN: Halo": 5 months old, 37 points, 23 comments. Its own disclaimer
+   is integrity not completeness, and the thread argues the witness/anchor gap. Adjacent
+   reading, not a post target.
+
+## Cycle 02 artifact status
+- demo3_runtime_identity.py: executed, 5/5 cases as expected, exit 0. Demonstrates the
+  completeness gap honestly: final-row deletion passes the chain but fails the external anchor.
+- runtime-checklist-cycle02.png: generated with cs_design. Vision model unavailable this
+  cycle (account credit error on the vision provider), so verification was OCR (tesseract)
+  plus pixel/geometry checks: all four panel numbers present (including "3", confirmed by
+  glyph ASCII art), all text inside margins, caveat fully visible. Not vision-verified.
