@@ -1,9 +1,9 @@
 # AUTONOMOUS CAMPAIGN STATE (resume here; keep <=30 lines)
 
-cycle: 02 in progress 2026-12-09. Campaign branch autonomous-cycle02; site-code branch cs/research-2026-12-08, PR #19.
-done: GitHub write re-verified (gh auth + repo). PR #19 rebased onto latest main; fixed pre-existing /learn sitemap omission; demo3 executed 5/5 (tamper, middle delete, final delete, rewrite+rechain); checklist graphic generated (OCR + pixel geometry; vision provider unavailable due to account credits); HF/HN drafts written with blockers; opportunities DB 10 rows; research notes cycle 02.
-published: campaign branch autonomous-cycle02 pushed (GitHub). Site PR #19 open — not merged until CI is green.
-blockers: vision provider credits (graphic not vision-verified); no HF/Discourse write path; HN comment needs interactive login; X xurl CLI not installed; YouTube creds absent; Exa/Tavily keys missing; CI gate was red on the /learn sitemap omission (fixed, awaiting green).
-next: (1) merge PR #19 when CI green, deploy, curl/browser-verify both essays; (2) post drafts only if a write path is verified this run; (3) cycle 03 from results; (4) author fills KDP units in METRICS.
+cycle: 03 done 2026-12-10. Campaign branch autonomous-cycle03; site PR #19 merged to main (3d95a23).
+done: PR #19 rebuilt from origin/main (two essays only; redundant /learn sitemap line dropped), audit/stats regenerated (211 posts, 209 published, 209 mirrors; 10 pre-existing canonical defects), CI gate green, merged; production 200 + browser-verified both /blog essays (990/927 words). demo4_anchor_pin.py executed 7/7 exit 0 (anchor pin; completeness gap; compromised-anchor limit). Research: HN 50800677 now 83/2 with an IPv6 question (draft revised); 48548225/46714180 read as dormant context; HF unchanged; DB 13 rows; vision provider still down (credits) so no new graphic.
+published: site production (both essays live, browser-verified); campaign branch autonomous-cycle03 pushed.
+blockers: vision credits (no new visual); no HF/Discourse write path; HN comment needs interactive login; xurl absent; YouTube creds absent; Exa/Tavily keys missing.
+next: (1) post drafts only if a write path is verified this run; (2) cycle 04 from results; (3) author fills KDP units in METRICS (still 0/unknown); (4) if vision credits return, one graphic + vision check.
 rules: $0 spend; no fabricated sales/endorsements; never infer units from clicks; useful contribution before book mention; publish only via verified write paths.
 metrics_truth_order: Amazon units > /sample clicks (UTM) > product-page visits > engagement. No analytics locally yet.

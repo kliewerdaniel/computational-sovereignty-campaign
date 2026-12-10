@@ -26,3 +26,15 @@ Verified by live calls this cycle, not from docs. "Write" = can publish/execute 
 ## Honesty rules applied
 - No sales/conversion numbers exist locally (prior audit: no analytics; KDP counts start now, author-filled). Amazon purchases are never inferred from clicks/views.
 - Published this cycle = pushed to GitHub campaign repo branch. Everything else is staged with its exact blocker named.
+
+## Cycle 03 re-verification (2026-12-10)
+- GitHub (gh CLI, kliewerdaniel): WRITE re-verified — pushed campaign branch autonomous-cycle03, updated site PR #19 branch, and merged PR #19 to main (squash, 3d95a23) after the gate went green.
+- Vision (google/gemini-3.6-flash via the provider): NOT available — 404 insufficient credits for paid models. No new visual produced this cycle; cycle-02 graphic stays OCR + pixel verified, not vision-verified.
+- HF/Discourse: read works (thread re-checked 2026-12-10, unchanged 4 answers / 103 views). WRITE still not verified — no session/credential.
+- HN: read works (item pages re-checked). WRITE needs interactive login; no automated path verified.
+- X (xurl): CLI still not installed/not on PATH; author auth pending. BLOCKED.
+- YouTube: no upload credentials verified. BLOCKED.
+- Bluesky MCP: read-only (public search/profile). No write tool.
+- Ollama :11434 up; ffmpeg/PIL present. Vox :7860 root 200 but /api/generate 405 without POST; not used this cycle (no video produced).
+- Exa/Tavily: MISSING_CREDENTIAL. Qwen Image :8787: down.
+- Published this cycle = site production (PR #19 merged, both essays 200 + browser-verified) and the campaign branch push. Everything else staged with its exact blocker.

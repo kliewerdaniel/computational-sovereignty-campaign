@@ -1,8 +1,11 @@
-date,asset,channel,utm_source,views,engagement,link_clicks,sample_visits,amazon_product_visits,confirmed_units,notes
-2026-12-08,cycle01-video,github-repo,,,,,,,0,,Baseline: published to GitHub branch only; no sales analytics access; units NOT inferred
-2026-12-08,post1-6,social-staged,bluesky_cycle01,,,,,,,0,,Prepared not posted: Bluesky MCP read-only; X xurl author auth pending (STATE.md)
-2026-12-08,articles-2,website-staged,site_cycle01,,,,,,,0,,Staged in site-code frontmatter format; live publish = next site-code cycle
-2026-12-09,cycle02-demo3,github-repo,,,,,,,0,"Executed 5/5 cases, exit 0; tamper / middle-delete / final-delete / rewrite+rechain as expected"
-2026-12-09,runtime-checklist-cycle02,github-repo,,,,,,,0,"Generated 1080x1350; OCR+pixel geometry verified; vision provider unavailable (credits), so not vision-verified"
-2026-12-09,site-pr-19,website-staged,site_cycle02,,,,,,0,"PR #19 open: 2 essays; Vercel preview SUCCESS; CI gate failed on pre-existing /learn sitemap omission, fixed in follow-up commit; awaiting green, not merged"
-2026-12-09,drafts-cycle02,forum-staged,,,,,,,0,"HF + HN drafts staged; no verified write paths (HF/Discourse, HN login)"
+date,asset,channel,utm_source,views,engagement,link_clicks,sample_visits,amazon_product_visits,confirmed_units,notes,
+2026-12-08,cycle01-video,github-repo,,,,,,,0,,['Baseline: published to GitHub branch only; no sales analytics access; units NOT inferred']
+2026-12-08,post1-6,social-staged,bluesky_cycle01,,,,,,,0,"['', 'Prepared not posted: Bluesky MCP read-only; X xurl author auth pending (STATE.md)']"
+2026-12-08,articles-2,website-staged,site_cycle01,,,,,,,0,"['', 'Staged in site-code frontmatter format; live publish = next site-code cycle']"
+2026-12-09,cycle02-demo3,github-repo,,,,,,,0,"Executed 5/5 cases, exit 0; tamper / middle-delete / final-delete / rewrite+rechain as expected",
+2026-12-09,runtime-checklist-cycle02,github-repo,,,,,,,0,"Generated 1080x1350; OCR+pixel geometry verified; vision provider unavailable (credits), so not vision-verified",
+2026-12-09,site-pr-19,website-staged,site_cycle02,,,,,,0,"PR #19 open: 2 essays; Vercel preview SUCCESS; CI gate failed on pre-existing /learn sitemap omission, fixed in follow-up commit; awaiting green, not merged",
+2026-12-09,drafts-cycle02,forum-staged,,,,,,,0,"HF + HN drafts staged; no verified write paths (HF/Discourse, HN login)",
+2026-12-10,cycle03-demo4,github-repo,,,,,,,0,"Executed 7/7 cases as expected, exit 0; clean / tamper / middle-delete / final-delete (chain passes, anchor mismatch) / rewrite+rechain (anchor catches) / append+re-pin / compromised anchor (limit)",
+2026-12-10,site-essays-live,website-production,site_cycle03,,,,,,0,PR #19 merged to main (3d95a23); both /blog URLs 200; browser-verified title/h1/canonical (990/927 words); CI gate green,
+2026-12-10,drafts-cycle03,forum-staged,,,,,,,0,"HN TCP draft revised to answer the IPv6-listening question; HF draft unchanged; no verified write paths (HN login, HF session)",

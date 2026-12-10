@@ -1,0 +1,34 @@
+[PASS] clean run: chain verifies and head is pinned
+    expected ok=True (any reason)
+    actual   ok=True — chain intact and head pinned
+[PASS] tamper a middle row
+    expected ok=False (hash mismatch)
+    actual   ok=False — hash mismatch at seq 2
+[PASS] delete a middle row
+    expected ok=False (prev mismatch)
+    actual   ok=False — prev mismatch at seq 3
+[PASS] delete the final row (chain passes — completeness gap)
+    expected ok=False (anchor mismatch)
+    actual   ok=False — anchor mismatch: chain head != pinned head (pinned seq 3, log seq 2) — omission or rewrite
+[PASS] rewrite + rechain from genesis (anchor catches it)
+    expected ok=False (anchor mismatch)
+    actual   ok=False — anchor mismatch: chain head != pinned head (pinned seq 3, log seq 3) — omission or rewrite
+[PASS] legitimate append, witness re-pins
+    expected ok=True (any reason)
+    actual   ok=True — chain intact and head pinned
+[PASS] compromised witness rewrites log + anchor (passes — limit)
+    expected ok=True (any reason)
+    actual   ok=True — chain intact and head pinned
+
+7/7 cases behaved as expected
+
+What this shows:
+  - A chain proves edits. It does not prove omissions. The anchor is what makes a
+    missing final row visible.
+  - The anchor is a control only relative to a trust boundary. If the same credentials
+    can rewrite it, the demo passes — and so would the attack.
+  - Practical rule: pin the head somewhere the agent's credentials cannot reach, and
+    re-pin after every append through a separate process or witness.
+
+Note: this single-process demo cannot enforce the boundary; it models which
+store is used. Case 7 is the limit: an attacker with the anchor store passes.

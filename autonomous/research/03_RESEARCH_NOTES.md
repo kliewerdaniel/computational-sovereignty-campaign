@@ -67,3 +67,34 @@
   cycle (account credit error on the vision provider), so verification was OCR (tesseract)
   plus pixel/geometry checks: all four panel numbers present (including "3", confirmed by
   glyph ASCII art), all text inside margins, caveat fully visible. Not vision-verified.
+
+## Cycle 03 (2026-12-10) — live thread check, not a restart
+1. HN 50800677 (TCP port hijack): still 83 points / 2 comments, but the second comment
+   (dofm) asks whether listening on IPv6 as well would stop the exploit. Revised draft
+   answers it: a dual-stack listener changes the exploit shape (PoC needs an IPv6-only
+   listener with no IPv6 socket); that is exposure triage, not a mitigation; durable fix
+   is the stable update. HN write path still interactive login, so staged.
+2. HN 50797510 (vibecoding): 69 / 33, still generalist; held.
+3. HN 48548225 (Show HN tamper-evident audit trail, 5 months, 4 points / 4 comments):
+   author claims a SHA-256 chain proves no events were altered or deleted. A chain alone
+   cannot prove deletion without an external anchor — demo3 (final-row deletion passes
+   the chain) and demo4 (pinned head catches it) make that concrete. Reading note only.
+4. HN 46714180 (Ask HN audit autonomous agent decisions, 10 months, 4 points / 2 comments):
+   cross-vendor provenance/fragmented logs; demo3/demo4 answer the integrity half. Reading.
+5. HF 190833: re-checked 2026-12-10 — still 4 answers / 103 views, last post 2026-10-27.
+   Draft reply stands; no HF write path.
+6. Site PR #19 was CONFLICTING (mergeable CONFLICTING, DIRTY) after main moved to 209
+   articles / 207 mirrors. Rebuilt the branch from origin/main with only the two essay
+   files; dropped the redundant /learn sitemap line (already in main). Regenerated
+   data/audit-report.json and docs/STATISTICS.md: 211 posts, 209 published, 209 mirrors,
+   10 pre-existing canonical defects (apex-vs-www / dead-short-slug), audit --check OK.
+   CI gate green (run 48563974544); merged as 3d95a23. Production returns 200 on both
+   /blog URLs; browser check: correct title, h1, canonical, 990 and 927 words.
+7. demo4_anchor_pin.py: 7/7 cases as expected, exit 0 (clean; tamper; middle delete;
+   final delete -> chain passes, anchor mismatch; rewrite+rechain -> anchor catches;
+   legitimate append + witness re-pin; compromised anchor -> passes, limit). Logs in
+   demos/demo4_output.log. Single-process: the trust boundary is modeled by which store
+   is used, not enforced by the OS; case 7 states the limit.
+8. Vision provider still unavailable (insufficient credits for the paid model, 404), so
+   no new visual was produced this cycle; the cycle-02 checklist remains OCR + pixel
+   verified, not vision-verified.
