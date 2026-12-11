@@ -1,0 +1,45 @@
+demo5_crossvendor_join.py — two anchored stores, joined by request id
+Each store is verified for integrity separately; the join is the question.
+
+
+=== CASE 1: keyed clean match ===
+[PASS] authorized via keyed join
+    verdict=authorized basis=keyed unmatched_auth=0
+
+=== CASE 2: execution with no authorization record ===
+[PASS] unknown, NOT denied
+    verdict=unknown basis=no_key_match — absence in A is not a denial; it may have been authorized outside A
+
+=== CASE 3: unkeyed fallback pairs the WRONG authorization ===
+[PASS] keyed says unknown; naive fallback says authorized(r1) — wrong
+    keyed: unknown (no_key_match); fallback: authorized attributed to r1
+
+=== CASE 4: vendor clock skew ===
+[PASS] keyed join correct despite skew; time-ordering would fail
+    verdict=authorized basis=keyed; exec 2026-12-11T10:00:00Z vs auth 2026-12-11T10:00:25Z (exec precedes auth by clock, not by cause)
+
+=== CASE 5: authorization with no execution record ===
+[PASS] authorized in A; execution unconfirmed (not 'not executed')
+    unmatched authorization count: 1; executions joined: 1 — B may not be the executor, or the row was filtered
+
+=== CASE 6: keyed deny ===
+[PASS] denied comes from A's decision, not from a missing row
+    verdict=denied basis=keyed (an execution row exists; the authorization says no)
+
+6/6 cases behaved as expected
+
+What this shows:
+  - Two anchored stores can each pass every integrity check and still not answer
+    'was this authorized?' — the answer needs a shared key and a stated boundary.
+  - Absence of an authorization record is not a denial, and absence of an
+    execution record is not proof nothing ran. Both are 'unknown' until you
+    say which systems are in scope.
+  - A fallback join (same agent, close in time) produces confident-looking
+    output that can attribute an action to the wrong authorization. Prefer the
+    explicit key; when it is missing, print 'unknown' and name what is missing.
+  - Practical rule: carry the authorization id into the execution log (or a
+    third store that holds the link), so the join is keyed rather than inferred.
+
+Note: this demo models two stores in one process. It does not show how the
+stores are isolated, who can write them, or how the anchor is protected —
+demo4 is explicit that those are trust-boundary questions, not log-format ones.

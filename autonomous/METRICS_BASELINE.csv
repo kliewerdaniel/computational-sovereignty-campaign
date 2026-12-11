@@ -9,3 +9,6 @@ date,asset,channel,utm_source,views,engagement,link_clicks,sample_visits,amazon_
 2026-12-10,cycle03-demo4,github-repo,,,,,,,0,"Executed 7/7 cases as expected, exit 0; clean / tamper / middle-delete / final-delete (chain passes, anchor mismatch) / rewrite+rechain (anchor catches) / append+re-pin / compromised anchor (limit)",
 2026-12-10,site-essays-live,website-production,site_cycle03,,,,,,0,PR #19 merged to main (3d95a23); both /blog URLs 200; browser-verified title/h1/canonical (990/927 words); CI gate green,
 2026-12-10,drafts-cycle03,forum-staged,,,,,,,0,"HN TCP draft revised to answer the IPv6-listening question; HF draft unchanged; no verified write paths (HN login, HF session)",
+2026-12-11,cycle04-demo5,github-repo,,,,,,,0,"Executed 6/6 cases as expected, exit 0: keyed allow; unknown-not-denied; unkeyed fallback false attribution; vendor clock skew; authorization with no execution record; keyed deny. Log: demos/demo5_output.log",
+2026-12-11,hn-comment-draft,forum-staged,,,,,,,0,"Draft reply to dofm on HN 50800677 (now 763/37) answering the IPv6-listening question; staged only - HN login is interactive, no automated write path verified",
+2026-12-11,research-db-restore,research,,,,,,,0,"02_OPPORTUNITIES.csv restored to 13 rows after a partial write; OPP-02/OPP-11 updated, OPP-03/05/06/07 observations refreshed",

@@ -98,3 +98,39 @@
 8. Vision provider still unavailable (insufficient credits for the paid model, 404), so
    no new visual was produced this cycle; the cycle-02 checklist remains OCR + pixel
    verified, not vision-verified.
+
+
+## Cycle 04 (2026-12-11) — live thread check, not a restart
+
+1. HN 50800677 (TCP port hijack) grew from 83 pts / 2 comments (2026-12-10) to
+   **763 points / 37 comments** (~89h old). dofm's 12-07 question — "if there is no
+   downside for an individual installation to listen on IPv6 as well, that looks like
+   it stops the exploit working?" — is still unanswered in-thread. The thread now
+   contains the pieces needed to answer it: wolrah's three mitigations (fix the service
+   to listen on v6; a dummy listener on the equivalent v6 ports; disable v6 — "do not
+   do this"), tsimionescu's correction that disabling v6 does not address the bug
+   (the attacker can seed with an AF_INET socket bound to a specific interface/port,
+   then bind 0.0.0.0:port), mannyv's point that any interface can be tried, and
+   dgrunwald's post-fix observation that a client resolving A+AAAA can be steered if
+   an IPv6-only socket holds the port (server on 127.0.0.1:P, client localhost:P) —
+   which survives the fix and is a separate issue.
+2. Draft comment written in `social/posts-cycle04.md`: it answers dofm directly,
+   credits tsimionescu and dgrunwald, distinguishes exposure triage from mitigation,
+   and promotes nothing. Staged — HN login is interactive, no automated write path.
+3. HN 50797510 (vibecoding) is now 695 / 80, still generalist. Held.
+4. HN 48548225 (Show HN tamper-evident audit trail, 5 months) and 46714180 (Ask HN
+   audit autonomous agent decisions, 10 months) re-read as context only. demo5 now
+   covers the join half of 46714180 concretely.
+5. **demo5_crossvendor_join.py** — two independently anchored stores (authorizer and
+   runtime) joined by request id. 6/6 cases behaved as expected, exit 0:
+   keyed allow; unknown-not-denied when no authorization record exists; unkeyed
+   same-agent/time fallback attributing the execution to the WRONG authorization;
+   vendor clock skew where keyed still works but time-ordering fails; authorization
+   with no execution record (execution unconfirmed, not "not executed"); keyed deny.
+   Log: `demos/demo5_output.log`. Limit stated in-file: single process, models which
+   store is used, does not enforce the trust boundary (demo4 is explicit about this).
+6. Vision provider still unavailable (404 insufficient credits for
+   google/gemini-3.6-flash) — no new graphic produced, so nothing unverified entered
+   the publish set.
+7. Research DB restored to 13 rows (OPP-01..OPP-13) after a partial write; OPP-02 and
+   OPP-11 updated with the re-checks, and OPP-03/05/06/07 observations refreshed.
