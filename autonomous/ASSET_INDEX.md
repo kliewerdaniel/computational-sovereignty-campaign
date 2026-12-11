@@ -13,8 +13,8 @@ REPORT_2026-12-11.md. Earlier cycles' assets remain in place and untouched.
 `METRICS_BASELINE.csv` | 2475 |
 `REPORT_2026-12-08.md` | 4964 |
 `REPORT_2026-12-10.md` | 5120 |
-`REPORT_2026-12-11.md` | 6144 |
-`STATE.md` | 1562 |
+`REPORT_2026-12-11.md` | 6157 |
+`STATE.md` | 1602 |
 `articles/2026-12-08-passage-is-not-a-claim.md` | 3741 |
 `articles/2026-12-08-runtime-identity-local-agents.md` | 4267 |
 `audio/cycle01_00.wav` | 172844 |
