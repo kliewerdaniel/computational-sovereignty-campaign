@@ -1,0 +1,51 @@
+demo6_join_receipt.py — strict cross-store join receipts
+Keyed matches certify; candidates do not. Absence is unknown.
+
+
+=== CASE 1: keyed clean match ===
+[PASS] valid receipt, authorized via keyed join
+    verify=receipt valid; keyed verdicts only, candidates not certified; verdict=authorized basis=keyed receipt=31b12d4fa680a6e7...
+
+=== CASE 2: execution with no authorization record ===
+[PASS] valid receipt, unknown; absence in A is not a denial
+    verify=receipt valid; keyed verdicts only, candidates not certified; verdict=unknown basis=no_key_match; unmatched_auth=1
+
+=== CASE 3: unkeyed candidate exists, but may not certify ===
+[PASS] valid receipt, unknown with candidate listed — not 'authorized(r1)'
+    verify=receipt valid; keyed verdicts only, candidates not certified; verdict=unknown basis=candidate_unkeyed; candidate=r1
+
+=== CASE 4: vendor clock skew ===
+[PASS] valid receipt, authorized via key despite skew
+    verify=receipt valid; keyed verdicts only, candidates not certified; verdict=authorized basis=keyed; exec 2026-12-11T10:00:00Z vs auth 2026-12-11T10:00:25Z (exec precedes auth in vendor clocks, not by cause)
+
+=== CASE 5: authorization with no execution record ===
+[PASS] valid receipt; authorization unconfirmed, not 'not executed'
+    verify=receipt valid; keyed verdicts only, candidates not certified; unmatched_auth=r3; execution for r3: unconfirmed
+
+=== CASE 6: tampered store, stale receipt ===
+[PASS] receipt rejected after the store it commits to changes
+    verify ok=False; reason=runtime head mismatch (record changed or re-pinned)
+
+=== CASE 7: self-consistent receipt that certifies an unkeyed pair ===
+[PASS] self-consistent but non-keyed certification rejected
+    verify ok=False; reason=pair list does not match the strict rebuild
+
+=== CASE 8: receipt that relaxes the rule but keeps a valid hash ===
+[PASS] rule relaxation rejected even with a valid receipt hash
+    verify ok=False; reason=join rule does not match the strict rule
+
+=== CASE 9: candidate metadata altered, receipt rehashed ===
+[PASS] candidate hash/request_id tampering rejected
+    verify ok=False; reason=pair list does not match the strict rebuild
+
+9/9 cases behaved as expected
+
+What this shows:
+  - A receipt can commit to which rows were used, so a third party can
+    re-verify the join without trusting the joiner.
+  - The strict rule closes demo5's false attribution: an unkeyed candidate
+    is reported, but never certified as authorization.
+  - Tampering with a store after the fact is caught by the pinned head;
+    a self-consistent receipt that overstates a verdict is caught by the rule.
+  - What remains open: authenticity of each record, store isolation, and
+    anchor protection are trust-boundary questions, not receipt-format ones.

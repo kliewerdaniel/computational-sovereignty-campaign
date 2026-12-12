@@ -134,3 +134,55 @@
    the publish set.
 7. Research DB restored to 13 rows (OPP-01..OPP-13) after a partial write; OPP-02 and
    OPP-11 updated with the re-checks, and OPP-03/05/06/07 observations refreshed.
+
+
+## Cycle 05 (2026-12-12) — live thread check, not a restart
+
+1. HN 50800677 (TCP port hijack) is 763 points / 181 descendants (206 comments),
+   last activity 2026-12-11 07:49 UTC (_ache_ on capabilities). dofm's latest
+   message is still his 12-07 15:47 follow-up; no one has answered the IPv6
+   listening question. New material since cycle 04:
+   - tsimionescu (12-07 16:38/17:04, 12-08 01:36) lays out the seed-socket
+     mechanism and the NIC-bound variant; the bug is a cached conflict decision,
+     not protocol selection.
+   - gumbo (12-07 18:06) adds the reverse: a v6-only victim can be seeded with
+     an AF_INET 0.0.0.0:port socket and then bound to dual-stack [::]:port.
+   - dgrunwald (12-08 04:59) adds the client-side A+AAAA steering that survives
+     the fix (127.0.0.1:P server, localhost:P client).
+   - mannyv (12-10 00:16) notes a new-interface/port route that requires privileges.
+   The cycle-05 draft now carries gumbo's reverse case and a wildcard-only triage
+   line; it still promotes nothing.
+2. HN 50797510 (vibecoding) is 695/381, still generalist; held.
+3. HF 190833 re-checked: 4 answers / 103 views, last 2026-10-27. Answer 5 is the
+   four-part run receipt (demo3); demo6 adds the cross-store join receipt the
+   thread does not have. No HF write path.
+4. Bluesky search (read-only) found a live, relevant draft: Theo Ezell's
+   "Interoperability Profile for Cross-Runtime Agentic Delegation and Execution
+   Provenance" (review published 2026-12-11; shared 21:00 UTC). Its provisional
+   audit section emits signed gate_decision and execution_outcome records linked
+   by chain_id/invocation_id, hash-chained and periodically anchored. That is the
+   same join demo6 formalizes: which rows, which key, what may certify. The
+   review's substantive gaps are the issuance protocol, why a gate re-verifies a
+   chain its issuer already narrowed, the pinned MCP 2025-03-26 revision, the
+   ES256-only rule, and correlation IDs that cannot flow before they exist.
+5. GitHub search (created >= 2026-12-05) surfaced two adjacent projects:
+   - granthx/TaintGate (2026-12-09): deterministic provenance/taint gateway with
+     IFC policies, MCP schema pinning, hash-chained audit JSONL and a verify-log
+     CLI; publishes a benchmark table and its bypasses. Different axis (data
+     provenance/tool policy), but the audit-log discipline is the same.
+   - Eileenes/HandoffPassport (2026-12-12): binds human approval to a hash-sealed
+     plan and verifies structured action traces for scope drift, replay, expiry,
+     budget. Its limitations are explicit and match this repo's: it verifies
+     supplied traces, cannot prove completeness, cannot stop executed commands,
+     and a hash seal is not a signature against someone who rewrites both plan
+     and digest.
+6. demo6_join_receipt.py: 9/9 cases, exit 0. It extends demo5 with a receipt a
+   third party can verify: store heads/seqs/rows, the strict rule (keyed only),
+   pairs with candidates, unmatched authorizations, and limits. The verifier
+   rejects a stale head, a rechained tampered store, a relabeled non-keyed
+   verdict, a relaxed rule, altered candidate metadata, a dropped row, altered
+   limits, and a swapped pair list. Ad-hoc mutation checks confirmed each.
+   No defects on the final run; the first draft had a dead expression and a
+   redundant lookup, both removed before the final run.
+7. 02_OPPORTUNITIES.csv updated to 15 rows (OPP-14 GitHub adjacent, OPP-15
+   Bluesky/WIMSE); OPP-02/OPP-05 refreshed.
