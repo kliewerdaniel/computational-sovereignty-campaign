@@ -38,3 +38,24 @@ Verified by live calls this cycle, not from docs. "Write" = can publish/execute 
 - Ollama :11434 up; ffmpeg/PIL present. Vox :7860 root 200 but /api/generate 405 without POST; not used this cycle (no video produced).
 - Exa/Tavily: MISSING_CREDENTIAL. Qwen Image :8787: down.
 - Published this cycle = site production (PR #19 merged, both essays 200 + browser-verified) and the campaign branch push. Everything else staged with its exact blocker.
+
+## Cycle 05 re-verification (2026-12-12)
+- GitHub (gh CLI, kliewerdaniel): WRITE re-verified — pushed `autonomous-cycle05`
+  (f77ce85 content, f2aadbf ledger, 893f99f asset index); working tree clean;
+  no commits to main.
+- HN: read works via the Firebase API (763 points / 181 descendants / 206
+  comments, last 2026-12-11 07:49 UTC). WRITE still needs interactive login; no
+  automated path verified.
+- Bluesky (external38 public search): read works; returned the WIMSE
+  delegation/provenance draft review and mostly unrelated posts. NO write tool
+  in this MCP — publishing BLOCKED.
+- X (xurl): CLI still absent/not on PATH; X_BEARER_TOKEN set but
+  X_CLIENT_SECRET/X_ACCESS_TOKEN unset. BLOCKED on author auth.
+- YouTube: no upload credentials verified. BLOCKED.
+- Exa/Tavily: MISSING_CREDENTIAL (both unset). SKIP until keys are added.
+- Vision (google/gemini-3.6-flash): NOT available — 404 insufficient credits.
+  No new visual produced this cycle, so nothing unverified entered the publish set.
+- Ollama :11434 / Vox :7860: unchanged from the registry; not used this cycle
+  (no video produced).
+- Published this cycle = campaign repo branch `autonomous-cycle05` (GitHub push).
+  Everything else is staged with its exact blocker named.
