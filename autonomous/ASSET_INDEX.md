@@ -69,7 +69,7 @@ REPORT_2026-12-12.md. Earlier cycles' assets remain in place and untouched.
 `images/poster-cycle01.png` | 363632 |
 `images/quote-cycle01.png` | 73546 |
 `images/runtime-checklist-cycle02.png` | 94405 |
-`research/00_CAPABILITY_REGISTRY.md` | 4645 |
+`research/00_CAPABILITY_REGISTRY.md` | 5898 |
 `research/01_STRATEGY_AUDIENCES.md` | 2419 |
 `research/02_OPPORTUNITIES.csv` | 8175 |
 `research/03_RESEARCH_NOTES.md` | 13904 |
