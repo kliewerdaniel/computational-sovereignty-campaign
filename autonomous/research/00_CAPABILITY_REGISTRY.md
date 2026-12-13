@@ -59,3 +59,30 @@ Verified by live calls this cycle, not from docs. "Write" = can publish/execute 
   (no video produced).
 - Published this cycle = campaign repo branch `autonomous-cycle05` (GitHub push).
   Everything else is staged with its exact blocker named.
+
+## Cycle 06 re-verification (2026-12-13)
+- Exa: **LIVE** — EXA_API_KEY present; live search returned 3 results
+  (IETF WIMSE drafts, etc.). USE for research.
+- Tavily: **LIVE** — TAVILY_API_KEY present; live search returned 3 results.
+  USE for research.
+- Firecrawl: key present but API returns **HTTP 410 Gone** on /v1/search
+  (endpoint retired). SKIP; Jina/web_extract cover reads.
+- Jina Reader: works (no key needed) per prior cycles; not re-tested.
+- GitHub (gh CLI, kliewerdaniel): WRITE re-verified by this cycle's branch push
+  `autonomous-cycle06`; working tree clean; no commits to main.
+- HN: read works via the Firebase API (764 points / 181 descendants, last
+  2026-12-12 06:16). WRITE still needs interactive login; no automated path.
+- HF: forum page readable via web_extract (five answers, answer 5 = run receipt);
+  the Discourse JSON API returns 404 for this topic. WRITE still not verified.
+- Bluesky (external38 public search): read works — 3 WIMSE posts, 0 engagement.
+  NO write tool in this MCP; publishing BLOCKED.
+- X: `xurl` still absent; the X bearer token returns HTTP 403 on /2/search/recent
+  (app-only read not authorized). BLOCKED for read and write (no OAuth user
+  tokens: X_ACCESS_TOKEN/X_CLIENT_SECRET unset).
+- YouTube: no upload credentials verified. BLOCKED.
+- Vision (google/gemini-3.6-flash): still NOT available — 404 insufficient
+  credits, re-verified this run by calling vision_analyze on the cycle-02
+  checklist. No new visual produced; nothing unverified entered the publish set.
+- Ollama :11434 / Vox :7860: unchanged; not used (no video).
+- Published this cycle = campaign repo branch `autonomous-cycle06` (GitHub push).
+  Everything else is staged/held with its exact blocker named.

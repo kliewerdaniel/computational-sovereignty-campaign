@@ -186,3 +186,80 @@
    redundant lookup, both removed before the final run.
 7. 02_OPPORTUNITIES.csv updated to 15 rows (OPP-14 GitHub adjacent, OPP-15
    Bluesky/WIMSE); OPP-02/OPP-05 refreshed.
+
+
+## Cycle 06 (2026-12-13) — live thread check, not a restart
+
+1. HN 50800677 (TCP port hijack) is **764 points / 181 descendants**, last
+   activity 2026-12-12 (mannyv, 06:16, privileged new-interface route). The
+   cycle-05 premise is now stale: dofm's 12-07 15:47 IPv6 question was answered
+   in-thread by wolrah (12-07 21:42, three mitigations) and dofm acknowledged it
+   (12-07 21:47), then pushed back on disabling v6. The mechanism is also on the
+   record: tsimionescu (12-08 07:36) walks the seed-socket conflict-cache step by
+   step; gumbo (12-08 00:06) has the reverse (v6-only victim, AF_INET 0.0.0.0
+   seed, dual-stack bind); dgrunwald (12-08 10:59) has the surviving client-side
+   A+AAAA steering; mannyv (12-10 06:16) has the privileged new-interface route.
+   No comments after 12-10 06:16.
+   **Decision: hold the cycle-05 reply.** It answers a question the thread has
+   already answered; posting it now would duplicate wolrah's mitigation list and
+   add little. The draft stays in the repo as a reference, not a queued post.
+2. HN 50797510 (vibecoding) is 695/381, still generalist; held, not drive-by.
+3. HF 190833 re-read via the forum page: the five answers are unchanged; answer 5
+   is still the four-part run receipt (demo3). The page extract did not expose
+   reply/view counts, so the prior cycle's 4 answers / 103 figures are carried
+   forward as the last observed values, not re-measured. No HF write path.
+4. Bluesky search (read-only) returned three posts, all WIMSE:
+   - Ezell's interop profile, shared 2026-12-11 21:00 UTC by a bot
+     (thescopecreep.oauth.wtf), 0 replies, 0 reposts.
+   - The datatracker announcement (00drafts.ayourt.ch), 2026-12-11 10:42 UTC,
+     threadgate allow=[] (no replies), 0 engagement.
+   - **New:** Reddy/Tschofenig/Sheffer, "Authenticated Provenance for WIMSE
+     Delegation Chains" (2026-11-20 review), shared 2026-12-13 13:00 UTC,
+     0 engagement. It extends draft-ietf-wimse-http-signature (RFC 9421) with
+     lineage digests and an aggregate signature so the destination sees every
+     hop. Honest limits from the review: BLS is the only candidate algorithm and
+     its WIT identifier is undefined; the fallback to individual per-hop
+     signatures has no wire format; verification rules for earlier hops are
+     missing (their signatures may have expired); fan-out breaks the response
+     chain; the first hop's "aggregate" is just its own signature, so two
+     consecutive messages can subtract it. This is a different gap from Ezell's:
+     Ezell pairs gate/execution records, Reddy aggregates the signature path.
+5. IETF draft read in full (archive text, 43k chars):
+   `draft-ezell-wimse-delegation-interop-profile-00`, 11 Dec 2026, expires
+   14 Jun 2027. Sections 6.1/6.2 specify: chain_id (one-way SHA-256 over
+   length-framed DT_0.iss, DT_n.iss and leaf_digest) plus per-request
+   invocation_id (UUIDv7 at T=0); two immutable records, gate_decision emitted
+   synchronously at T=0 and execution_outcome only on allow; prev_record_hash
+   chaining over the previous record's compact serialization with a 32-byte zero
+   genesis; periodic external anchoring of the chain head with monotonic seq and
+   UTC timestamp; incomplete-pair recovery treats an allow with no outcome
+   beyond max_execution_ttl as indeterminate ("unknown") for forensic review.
+   Section 8.4 requires ES256 as mandatory-to-implement for audit signing,
+   pins MCP revision 2025-03-26, and leaves non-HTTP transports (MCP stdio,
+   A2A gRPC) out of scope. The negative matrix (NEG-01..NEG-12) covers scope
+   escalation, depth, par_hash, sub substitution, aud mismatch, untrusted issuer,
+   cnf/DPoP, revocation staleness (503), invalid signature, and more.
+6. **demo7_audit_records.py** — 12/12 cases as expected, exit 0 (log
+   `demos/demo7_output.log`). It implements the draft's paired-record contract
+   and its honest limits: clean allow+success valid; deny has no outcome and is
+   valid; shared chain_id with two invocations pairs 1:1 by invocation_id; a
+   stale allow with no outcome is indeterminate, not "not executed"; a fresh one
+   is pending, not denied; an outcome under the wrong invocation_id is an orphan
+   and invalid; an outcome for a deny is invalid; a tampered payload without
+   resealing fails signature; a resealed rewrite under a stale anchor fails
+   anchor; a deleted final record reads as an anchor ahead of the log (truncation
+   or rewrite); an appended record outside the anchor is unanchored, not denied;
+   and a rewrite of both log and anchor passes — the limit is witness
+   independence, not cryptography. HMAC stands in for ES256 JWS and is labelled
+   as such; single-process, so witness independence is modeled, not enforced.
+7. Capability changes this run: **Exa and Tavily now have working credentials**
+   (both returned live results; the registry was stale). `xurl` is still absent,
+   and the X bearer token returns HTTP 403 on the recent-search endpoint
+   (app-only read is not authorized), so X remains blocked for read and write.
+   Vision still returns 404 insufficient credits. GitHub write remains the only
+   verified write path and is used for the repo. YouTube upload creds still unverified.
+8. 02_OPPORTUNITIES.csv updated to 16 rows: OPP-02 now records that dofm's
+   question was answered (status held-duplicate, draft retained as reference),
+   OPP-15 records the full draft read plus demo7, and OPP-16 adds the WIMSE
+   draft family (Ezell profile, Reddy aggregate signatures, Asor delegation
+   chain, Gilda audit record, Hulea mandate) as one reading lead.

@@ -1,0 +1,26 @@
+[PASS] 1 clean allow+success, anchored -> valid
+    status=valid; detail=records paired 1:1 (i1:allow->success) and head anchored
+[PASS] 2 deny with no outcome -> valid (outcomes are allow-only)
+    status=valid; detail=records paired 1:1 (i2:deny(no outcome)) and head anchored
+[PASS] 3 shared chain_id, two invocations paired 1:1 -> valid
+    status=valid; detail=records paired 1:1 (i1:allow->success, i2:allow->timeout) and head anchored
+[PASS] 4 stale allow with no outcome -> indeterminate (forensic review)
+    status=indeterminate; detail=allow i3 with no outcome beyond TTL (1000s > 300s): indeterminate, requires forensic review - not a denial
+[PASS] 5 fresh allow with no outcome -> pending, not denied
+    status=pending; detail=allow i4 with no outcome yet (within TTL)
+[PASS] 6 outcome under wrong invocation_id -> invalid (orphan)
+    status=invalid; detail=outcome without gate_decision: i6
+[PASS] 7 outcome emitted for a deny -> invalid
+    status=invalid; detail=outcome emitted for a deny: i7
+[PASS] 8 tampered outcome not resealed -> invalid (signature)
+    status=invalid; detail=bad signature at seq 2 (tampered or unchained)
+[PASS] 9 resealed rewrite under a stale anchor -> invalid (anchor mismatch)
+    status=invalid; detail=anchor mismatch: chain head != anchored head (truncation or rewrite)
+[PASS] 10 deleted final record under a stale anchor -> invalid (truncation caught)
+    status=invalid; detail=anchor ahead of log: expected seq 4, log has 3 (truncation or rewrite)
+[PASS] 11 appended record outside the anchor -> unanchored, not denied
+    status=unanchored; detail=anchored through seq 2, log has 3; tail is outside the anchor (periodic lag, not a denial)
+[PASS] 12 log+anchor both rewritten -> passes (limit: witness independence)
+    status=valid; detail=records paired 1:1 (i14:allow->error) and head anchored - the anchor is only as strong as the witness's independence
+
+12/12 cases as expected
