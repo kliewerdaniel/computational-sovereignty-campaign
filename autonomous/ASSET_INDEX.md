@@ -17,7 +17,7 @@ remain in place and untouched.
 `REPORT_2026-12-11.md` | 6157 |
 `REPORT_2026-12-12.md` | 8185 |
 `REPORT_2026-12-13.md` | 10659 |
-`STATE.md` | 2483 |
+`STATE.md` | 2524 |
 `articles/2026-12-08-passage-is-not-a-claim.md` | 3741 |
 `articles/2026-12-08-runtime-identity-local-agents.md` | 4267 |
 `audio/cycle01_00.wav` | 172844 |
