@@ -16,7 +16,7 @@ remain in place and untouched.
 `REPORT_2026-12-10.md` | 5120 |
 `REPORT_2026-12-11.md` | 6157 |
 `REPORT_2026-12-12.md` | 8185 |
-`REPORT_2026-12-13.md` | 10262 |
+`REPORT_2026-12-13.md` | 10659 |
 `STATE.md` | 2483 |
 `articles/2026-12-08-passage-is-not-a-claim.md` | 3741 |
 `articles/2026-12-08-runtime-identity-local-agents.md` | 4267 |
@@ -76,7 +76,7 @@ remain in place and untouched.
 `research/00_CAPABILITY_REGISTRY.md` | 7643 |
 `research/01_STRATEGY_AUDIENCES.md` | 2419 |
 `research/02_OPPORTUNITIES.csv` | 10239 |
-`research/03_RESEARCH_NOTES.md` | 19503 |
+`research/03_RESEARCH_NOTES.md` | 19930 |
 `scripts/short-form-scripts.md` | 2900 |
 `social/posts-cycle01.md` | 2510 |
 `social/posts-cycle02.md` | 4597 |

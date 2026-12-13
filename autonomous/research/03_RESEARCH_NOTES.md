@@ -263,3 +263,9 @@
    OPP-15 records the full draft read plus demo7, and OPP-16 adds the WIMSE
    draft family (Ezell profile, Reddy aggregate signatures, Asor delegation
    chain, Gilda audit record, Hulea mandate) as one reading lead.
+9. GitHub re-check (2026-12-13): no new adjacent repos since cycle 05. The
+   WIMSE query returns only the IETF WG repos (draft-ietf-wimse-arch, -aims,
+   -s2s-protocol); "agent execution provenance" returns DimiKog/veriagent
+   (2026-08-26, blockchain-anchored — a different trust model, and older than
+   cycle 05). The 2026-12-09/12-12 projects (TaintGate, HandoffPassport) remain
+   the adjacent tooling noted in OPP-14.
