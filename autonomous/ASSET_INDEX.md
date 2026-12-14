@@ -16,8 +16,8 @@ STATE.md, REPORT_2026-12-14.md. Earlier cycles' assets remain in place and untou
 `REPORT_2026-12-11.md` | 6157 |
 `REPORT_2026-12-12.md` | 8185 |
 `REPORT_2026-12-13.md` | 10659 |
-`REPORT_2026-12-14.md` | 12201 |
-`STATE.md` | 2761 |
+`REPORT_2026-12-14.md` | 12929 |
+`STATE.md` | 2814 |
 `articles/2026-12-08-passage-is-not-a-claim.md` | 3741 |
 `articles/2026-12-08-runtime-identity-local-agents.md` | 4267 |
 `audio/cycle01_00.wav` | 172844 |
@@ -59,7 +59,7 @@ STATE.md, REPORT_2026-12-14.md. Earlier cycles' assets remain in place and untou
 `demos/demo7_audit_records.py` | 13721 |
 `demos/demo7_output.log` | 1936 |
 `demos/demo8_output.log` | 2013 |
-`demos/demo8_reddy_aggregate.py` | 11879 |
+`demos/demo8_reddy_aggregate.py` | 12195 |
 `frames/check_t02.png` | 205612 |
 `frames/check_t18.png` | 276424 |
 `frames/check_t36.png` | 481897 |
@@ -75,7 +75,7 @@ STATE.md, REPORT_2026-12-14.md. Earlier cycles' assets remain in place and untou
 `images/poster-cycle01.png` | 363632 |
 `images/quote-cycle01.png` | 73546 |
 `images/runtime-checklist-cycle02.png` | 94405 |
-`research/00_CAPABILITY_REGISTRY.md` | 7643 |
+`research/00_CAPABILITY_REGISTRY.md` | 9206 |
 `research/01_STRATEGY_AUDIENCES.md` | 2419 |
 `research/02_OPPORTUNITIES.csv` | 12646 |
 `research/03_RESEARCH_NOTES.md` | 27116 |

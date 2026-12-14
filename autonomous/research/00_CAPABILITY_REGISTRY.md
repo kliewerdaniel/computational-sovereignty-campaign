@@ -86,3 +86,30 @@ Verified by live calls this cycle, not from docs. "Write" = can publish/execute 
 - Ollama :11434 / Vox :7860: unchanged; not used (no video).
 - Published this cycle = campaign repo branch `autonomous-cycle06` (GitHub push).
   Everything else is staged/held with its exact blocker named.
+
+## Cycle 07 re-verification (2026-12-14)
+- GitHub (gh CLI, kliewerdaniel): WRITE re-verified by this cycle's branch pushes
+  `autonomous-cycle07` (2054e05 -> b5d0438 -> 8b4cab8 -> b5e7997); remote matches
+  HEAD, working tree clean, no commits to main.
+- HN: read works via the Firebase API (50800677 764/181; 50797510 696/381).
+  WRITE still needs interactive login; no automated path.
+- Exa: **LIVE** — search returned results. Tavily: **LIVE** — search returned
+  results. USE for research.
+- Firecrawl: key present but API returns **HTTP 410 Gone** on /v1/search (endpoint
+  retired). SKIP; Jina/web_extract cover reads.
+- X: bearer token present (110 chars) but HTTP **403** on /2/search/recent;
+  `xurl` absent. BLOCKED for read and write; no OAuth user tokens
+  (X_ACCESS_TOKEN/X_CLIENT_SECRET unset).
+- YouTube: yt-dlp 2026.07.04 present, but no YouTube/Google upload credentials in
+  the environment. Unverified; BLOCKED.
+- Bluesky (external38 public search): read works. NO write tool in this MCP;
+  publishing BLOCKED.
+- HF/Discourse: page readable; the JSON API returns 404 for the topic. WRITE not
+  verified.
+- Vision (google/gemini-3.6-flash): still NOT available — 404 insufficient
+  credits. No new visual produced; nothing unverified entered the publish set.
+- Ollama :11434 / Vox :7860: up (Ollama tags returned; Vox root 200). Not used
+  this cycle (no video).
+- Published this cycle = campaign repo branch `autonomous-cycle07` (GitHub push,
+  verified by remote == HEAD). Everything else is staged/held with its exact
+  blocker named.
