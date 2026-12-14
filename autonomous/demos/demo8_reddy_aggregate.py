@@ -60,6 +60,11 @@ match):
 
 Stdlib only. Exit 0 iff every case behaves as expected.
 
+Book tie-in: the book's local-first thesis is that a system must separate what a
+model proposes from what the machine is permitted to do, and must own its execution
+environment to trust what it produces. This demo tests the machine-side half: what
+a destination can verify from a message alone, and what it cannot.
+
 Usage: python3 demo8_reddy_aggregate.py
 """
 from __future__ import annotations
