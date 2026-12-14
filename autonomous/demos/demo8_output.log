@@ -1,0 +1,43 @@
+==============================================================================
+demo8_reddy_aggregate.py — additive aggregate subtraction / aud-chain gap
+Toy scalar model over Z_P, not BLS. No real signature scheme is implemented.
+==============================================================================
+
+[1] full chain: aggregate + lineage
+  expected: accept    actual: accept    PASS
+  aggregate verifies over presented set; lineage consistent
+
+[2] external remover without s2 drops H2, keeps A
+  expected: reject    actual: reject    PASS
+  aggregate mismatch: presented sum 1228260540253084082 != carried 1842390810379626123; lineage consistent
+
+[3] H2 self-removes (pass-through) with A' = A - s2
+  expected: accept    actual: accept    PASS
+  aggregate verifies over presented set; lineage consistent — SELF-REMOVAL SUCCEEDS (the finding)
+
+[4] observer recovers H2 signature from consecutive aggregates
+  expected: disclose  actual: disclose  PASS
+  A1=1459986639670117996, A2=2074116909796660037, s2_recovered=614130270126542041, s2=614130270126542041
+
+[5] H2 self-removes in aud-chain mode
+  expected: reject    actual: reject    PASS
+  aud gap: previous hop names H2, not presented
+
+[6] H3 re-origins as initiator (policy: only H1)
+  expected: reject    actual: reject    PASS
+  aud_chain=ok; policy=reject
+
+[7] tamper: H2 claims body2, forwards body3
+  expected: reject    actual: reject    PASS
+  aggregate verifies over presented set; lineage break: H2.out != H3.in
+
+[8] size (informational)
+  expected: info      actual: info      PASS
+  1 aggregate element vs 3 individual elements in the model
+
+==============================================================================
+8/8 cases behaved as expected
+All cases behaved as expected. Cases 3 and 4 are the findings:
+  * the signer can remove its own contribution from the aggregate;
+  * an observer can recover an interior signature from consecutive aggregates.
+The aud-chain mode (case 5) catches self-removal by making the gap visible.

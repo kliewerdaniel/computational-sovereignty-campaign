@@ -269,3 +269,110 @@
    (2026-08-26, blockchain-anchored — a different trust model, and older than
    cycle 05). The 2026-12-09/12-12 projects (TaintGate, HandoffPassport) remain
    the adjacent tooling noted in OPP-14.
+
+
+## Cycle 07 (2026-12-14, Monday) — live thread check, not a restart; weekly assessment due
+
+1. HN 50800677 (TCP port hijack) is **764 points / 181 descendants**, unchanged
+   from cycle 06; last activity still 2026-12-12 06:16 (mannyv). No new comments.
+   HN 50797510 (vibecoding) is **696/381** (+1 point from 695), still generalist.
+   Both held; no drive-by.
+2. Bluesky (read-only) returned a new post at **2026-12-14 13:00 UTC** from
+   `thescopecreep.oauth.wtf`: "WIMSE Applicability for AI Agents -04, Shorter and
+   Cleaner but Still No Credential Format" — a review of
+   `draft-ni-wimse-ai-agent-identity-04` (Ni, Liu, Richardson, Wang; 13 pages;
+   expires 30 Apr 2027). This is the live lead for the cycle.
+   The draft itself was read to verify the review's claims (20,853 chars):
+   - section 5 is literally **"TODO Security"**; the appendix is **"TODO
+     acknowledge."**
+   - section 4.3 ("Hardware Root of Trust") is two sentences: the owner can
+     sign with an HRoT and "multiple virtual agent identities can be derived
+     from a single hardware root of trust." There is no derivation rule, no
+     attestation format, and no verifier check for hardware backing.
+   - the `keyCertSign` sentence is gone, so the draft no longer hints that the
+     credential is an X.509 certificate; the dual-identity credential is defined
+     only conceptually ("identifiers and associated public keys of both an agent
+     and its owner... cryptographically bound") with no format.
+   - the BRSKI bootstrap section is gone, while step 3.1 still says the server
+     and proxy "are assumed to have established a secure channel"; the draft
+     references WIMSE arch s3.4.1 bootstrapping without a mechanism.
+   - the campus use case still assigns the agent to Alice's R&D VLAN "according
+     to existing IAM information (like RBAC)" — permission inheritance, not just
+     accountability.
+   - trust-anchor provisioning is explicitly out of scope; the owner-mediated and
+     server-mediated models do discuss attack surfaces (owner as high-value
+     target/SPOF; out-of-band channel needing nonces/mutual auth), so the
+     residual gaps are format, hardware attestation, bootstrapping, and the
+     inherit-vs-bind question.
+   The review's other points hold: -04 is a cleanup (14 to 13 pages, two sections
+   cut, grammar fixed, two co-authors added), and the core problems are unchanged.
+   **Review questions to send (staged; no IETF/wg write path verified):**
+   - What is the credential format? If X.509, say so; if WIT/CWT/custom, define
+     the syntax and the binding. A verifier cannot implement a conceptual
+     credential.
+   - How does a verifier know a key is hardware-backed, given 4.3 is two
+     sentences? What proof/attestation is checked, and how are derived virtual
+     identities certified?
+   - Is bootstrapping out of scope? If so, say so and point to WIMSE arch s3.4.1;
+     step 3.1's assumed secure channel currently has no pointer.
+   - The campus use case inherits Alice's RBAC/network privileges. Does
+     "accountable for" disclaim that inheritance, or describe it? Clarify
+     inherit vs. bind vs. merely accountable, and what the network may do with
+     the owner identity.
+   - Trust anchors are out of scope, but every issuance model relies on owner
+     signatures/trust anchors; add a pointer or an explicit "after provisioning"
+     boundary.
+3. GitHub API metadata (2026-12-14) surfaced four adjacent repos:
+   - **Helixar-AI/HDP** (Apache-2.0, 18 stars, pushed 2026-12-04): "Human
+     Delegation Provenance Protocol - cryptographic chain-of-custody for
+     agentic AI," ed25519, MCP, TypeScript/Python. Different axis: human
+     delegation/chain of custody, not machine workload delegation. Reading note
+     only.
+   - **arniesaha/agentweave** (MIT, 12 stars, last pushed 2026-09-15): agent
+     runtime observability/provenance over OpenTelemetry. Observability, not
+     cryptographic evidence; the book's trace-vs-verifiable-record distinction
+     applies.
+   - **sadpig70/DelegationUnderwriter** (MIT, 0 stars, 2026-06-13): stdlib-only,
+     deterministic, hash-chained pre-dispatch underwriting ledger for delegated
+     slices. Policy/underwriting, not provenance; old and unstarred.
+   - **Chengyue2025/agentledger1** (no license, 0 stars, 2026-10-14):
+     machine-produced evidence, human sign-off, AI BOM/supply-chain provenance,
+     IETF-aligned delegation receipts. Closest to the book's evidence+sign-off
+     thesis, but no license is a practical blocker for reuse.
+4. **demo8_reddy_aggregate.py** — **8/8 cases, exit 0** (log
+   `demos/demo8_output.log`). It grounds the Reddy review's subtraction point and
+   the draft's s5.3 argument:
+   - case 3: a pass-through H2 removes its own contribution (A' = A - s2) and the
+     destination still accepts, because the signer has s_k and the draft's
+     argument only covers a remover without it. For a pass-through this is
+     exactly the silent-forwarder case Appendix A says the aggregate closes.
+   - case 4: an observer of H1->H2 (A1 = s1) and H2->H3 (A2 = s1+s2) recovers
+     s2 = A2 - A1 exactly. The "never sent" claim is false on the wire; the
+     first hop's aggregate is its own signature.
+   - case 5: an aud-chain rule (each hop signs aud = next identity; verifier
+     walks from the initiator) makes the self-removal gap visible.
+   - case 6: H3 re-origination is arithmetically valid but rejected by an
+     initiator policy; the aud chain alone does not protect the ends.
+   - case 7: a body tamper breaks the digest chain even when the aggregate over
+     the presented entries verifies.
+   The toy is a scalar model over Z_P, explicitly **not BLS** and not a secure
+   signature scheme; it models the message-flow algebra of an additively
+   homomorphic aggregate, not a cryptanalytic attack. Single process, so the
+   trust boundary is modeled, not enforced.
+5. Capability changes this run: **Exa and Tavily live** (both returned results);
+   Firecrawl still HTTP 410 (retired endpoint); X bearer 403 and `xurl` absent;
+   YouTube upload creds unverified; vision still 404 insufficient credits. GitHub
+   write remains the only verified write path (branch push). HN read works
+   (50800677 764/181; 50797510 696/381); no HN write path.
+6. 02_OPPORTUNITIES.csv updated to **18 rows**: OPP-17 (Ni -04 review + draft)
+   and OPP-18 (four adjacent GitHub repos); OPP-02/OPP-03 refreshed with the
+   re-check. 11 fields each, no empties.
+7. **Weekly strategic assessment (Monday 2026-12-14)** — see the cycle-07 report:
+   no sales/units evidence (confirmed_units 0/blank; no Amazon analytics access);
+   no verified write path except GitHub, so no post engagement baseline; the
+   WIMSE draft family is the live reading line (Ezell 12-11, Reddy 12-13, Ni -04
+   12-14), while HN 50800677 is stable at 764/181 and 50797510 is generalist at
+   696/381. Retire drive-by/duplicate replies and quota-filling visuals; double
+   down on executed demos tied to a live draft, the research DB as the front end,
+   and the site essays as the owned funnel. The measurement gap (KDP units) is
+   the binding constraint; the author must fill it.
