@@ -376,3 +376,107 @@
    down on executed demos tied to a live draft, the research DB as the front end,
    and the site essays as the owned funnel. The measurement gap (KDP units) is
    the binding constraint; the author must fill it.
+
+## Cycle 08 — 2026-12-15 (Tuesday)
+
+1. **The live lead moved to the oauth.wtf feed's 2026-12-15 12:00 UTC update.**
+   New reviews that day:
+   - **draft-lee-wimse-local-tool-call-proof-02** — "Per-Call Proofs for Local
+     MCP Tools, -02 Update" (Lee, Yoo, Kim, Seo; SSenStone; 24 pages, up from
+     21; published 15 Dec 2026, expires 18 Jun 2027). Datatracker confirms rev
+     02, 24 pages, time 2026-12-15.
+   - **draft-thaha-wimse-agent-evidence-binding-05** — "Evidence Binding for AI
+     Agent Credentials (-05 Update)" (Thaha, Shamsudeen; 27 pages; 13 Dec 2026,
+     expires 16 Jun 2027).
+   Also in the feed: DAWN marketplace discovery -04 update (artamokhov), DAWN
+   local LLM API discovery -01 (cui), OAuth revocation acknowledgement -03
+   (garg), WIMSE workload identity attributes -01 (heigh), agentproto
+   authorization freshness -02 (garg), okutomi channel-bound agent identity
+   -09, mcguinness key-bound JWT grants summary, kintzele LoRa mailbox -01.
+   The two WIMSE items are the relevant reading/demo line; the rest are
+   recorded for the DB.
+
+2. **Lee -02: what the draft now says (verified in the draft text, not just
+   the review).** Datatracker rev 02, 24 pages, 2026-12-15. s5 defines
+   `action_digest = BASE64URL(SHA-256(JCS({target, method, name, arguments})))`,
+   and the Tool Server "MUST use its own Target Identifier, not a value taken
+   from the invocation," so a proof for one server fails at another even with
+   the same tool name and arguments. s6.3 adds `attempt` to the verify request;
+   a successful verification consumes the proof; a later attempt returns
+   `replayed` with `consumedAttempt`, and a lost answer leads to `reissue`
+   because the invocation never started. s6.4 adds direct verification: the
+   Tool Server verifies with material "provisioned by the Call Authority, such
+   as a public key or a secret shared only between the Call Authority and that
+   Tool Server," and that material "MUST be specific to the Tool Server and
+   MUST NOT be accessible to the Agent"; the Tool Server MUST enforce single
+   use itself. s7.1's reasons include `invalid`, `expired`, `replayed`,
+   `mismatch`, `unknownType`.
+   The oauth.wtf review (15 Dec) confirms the fixes are clean and adds the
+   gaps: direct verification with a shared secret is forgeable in stdio, where
+   the Tool Server is a child of the agent, same user and environment, and
+   s3.3 admits the agent "can read the Tool Server's environment"; a Tool
+   Server restart loses its replay/counter state; the Tool Server assigns the
+   attempt number, so a restart resets it to 1; the extension identifier still
+   uses the reserved `io.modelcontextprotocol/` prefix; OAuth introspection,
+   RAR, and Transaction Tokens are still uncited; and there is still no running
+   code ("Repository location: TBD"). The review's recommendation: drop direct
+   verification or restrict it to asymmetric keys and move it to a profile.
+
+3. **demo9_direct_verification.py — 7/7 cases, exit 0**
+   (`demos/demo9_output.log`). It models the draft's s5/s6.4/s7.1 mechanics and
+   the review's stdio forgery:
+   - case 1: delegated legitimate proof accepts.
+   - case 2: delegated forgery without the CA key rejects (`invalid`).
+   - case 3: direct shared secret, co-located stdio — the agent reads the
+     provisioned secret from its environment and mints a valid proof for an
+     unauthorized destructive action; the Tool Server accepts it
+     (`forge-accepted`). This is the review's forgery risk under s3.3.
+   - case 4: same attack with the secret absent from the agent environment
+     rejects (`invalid`), showing isolation is load-bearing.
+   - case 5: direct proof consumed and executed, Tool Server restart clears the
+     replay cache, same proof accepted again (`replay-accepted`) — the
+     unresolved restart gap.
+   - case 6: delegated replay refuses with `replayed, consumedAttempt=1`.
+   - case 7: a proof for target `filesystem` presented to `git` rejects with
+     `mismatch`, so the -02 target-binding fix works.
+   The proof is `base64url(digest || HMAC-SHA256(key, digest))`; canonical JSON
+   is sorted-key compact JSON (a modeling stand-in for JCS/RFC 8785, not a JCS
+   implementation). Single process; trust boundary modeled, not enforced; not a
+   secure protocol or cryptanalysis; the asymmetric alternative is not
+   implemented. Findings are cases 3 and 5; cases 2, 4, 6, 7 reject and case 1
+   accepts.
+
+4. **thaha -05 (reading note).** 27 pages, 2026-12-13. The revision changes how
+   the Serving Party admits a call: `cnf` (proof-of-possession key) binding to
+   `AEE-Caller-Ref`, `agent_credential_digest`, and a `call_digest` admission
+   checked in step 5. The review says the `cnf` check closes a real gap and the
+   signature-coverage rule is well specified for the case it covers, but it only
+   applies when the caller chooses to sign; making signing, or WIMSE proof token
+   coverage, a requirement whenever `AEE-Caller-Ref` is sent would close the
+   issue. The `call_digest` refusal is premature until the SCITT companion has
+   test vectors; it should stay a policy option rather than a refusal rule. No
+   mechanism was removed; `Nothing from the "could be removed" list was
+   removed.`
+
+5. **Research DB and metrics.** 02_OPPORTUNITIES.csv updated to **20 rows /
+   11 fields, no empties**: OPP-19 (Lee -02 draft + review, P2, reading /
+   demo substrate) and OPP-20 (thaha -05, P4, reading); OPP-17 refreshed with
+   the 2026-12-15 re-check (datatracker still rev 04, last updated 2026-10-28,
+   expires 2027-05-01 — no -05 exists). METRICS_BASELINE.csv gains five rows
+   (demo9, Lee -02, thaha -05, HN re-check, oauth.wtf feed), 29 rows / 11
+   fields, `confirmed_units` still 0 only.
+
+6. **Capabilities this run.** GitHub (gh, kliewerdaniel) remains the only
+   verified write path; the cycle-08 branch push is the live proof. Exa and
+   Tavily live (returned results); Firecrawl 410; X bearer 403 and `xurl`
+   absent; YouTube upload creds unverified; Bluesky read-only (no write tool);
+   HN read works (50800677 764/181; 50797510 696/381, both unchanged);
+   vision still 404 insufficient credits from cycle 07 (no new visual, so
+   nothing unverified entered the publish set).
+
+7. **Next.** Cycle 09 from results: if the Lee -02 thread invites a reply or
+   the authors respond, send the direct-verification/target/attempt points
+   through a verified path; otherwise keep the demo line (demo9 is the new
+   artifact) and record the remaining spec questions (attempt assignment,
+   restart semantics, extension prefix, OAuth mapping). Author must fill KDP
+   units; never infer them from clicks.

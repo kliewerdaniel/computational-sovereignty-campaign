@@ -1,0 +1,49 @@
+
+Case 1: Delegated, legitimate proof
+  expected: accept
+  actual:   accept
+  The Call Authority issues and consumes the proof; the Tool Server delegates verification and executes only on valid. Reason: valid.
+  -> PASS
+
+Case 2: Delegated, forged proof
+  expected: reject
+  actual:   reject
+  The agent cannot mint a delegated proof without the Call Authority key. Reason: invalid.
+  -> PASS
+
+Case 3: Direct, shared secret, co-located stdio
+  expected: forge-accepted
+  actual:   forge-accepted
+  The agent reads the provisioned secret from its environment (same user, same environment, s3.3) and mints a valid proof for an unauthorized destructive action. The Tool Server has no way to tell it from the CA. Reason: valid.
+  -> PASS
+
+Case 4: Direct, shared secret, isolated
+  expected: reject
+  actual:   reject
+  Without the secret in the agent's environment the forgery fails. Isolation is what makes direct verification safe; it is not automatic. Reason: invalid.
+  -> PASS
+
+Case 5: Direct, shared secret, replay after Tool Server restart
+  expected: replay-accepted
+  actual:   replay-accepted
+  The proof was consumed and executed once; the restart clears the Tool Server's replay cache, so the same proof is accepted again. This is the unresolved restart gap the review flags. Reason: valid.
+  -> PASS
+
+Case 6: Delegated, replay with consumedAttempt
+  expected: reject
+  actual:   reject
+  The second attempt is refused with consumedAttempt=1; the Tool Server must not execute on that result. Reason: replayed, consumedAttempt=1.
+  -> PASS
+
+Case 7: Target mismatch: proof for filesystem presented to git
+  expected: reject
+  actual:   reject
+  The Action Digest includes the Target Identifier, so the proof does not commit to the git target and the CA rejects. The -02 fix holds. Reason: mismatch.
+  -> PASS
+
+========================================================================
+SUMMARY: 7/7 cases as expected
+Findings: case 3 (shared-secret direct verification is forgeable by a co-located agent) and case 5 (restart loses replay state).
+Cases 2, 4, 6, 7 reject as expected; case 1 accepts.
+Toy model: HMAC-SHA256 over a canonical JSON digest; single process; trust boundary modeled, not enforced; not a secure protocol or cryptanalysis; the asymmetric alternative is not implemented.
+========================================================================
