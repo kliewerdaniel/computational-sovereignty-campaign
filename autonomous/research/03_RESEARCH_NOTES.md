@@ -462,9 +462,9 @@
    11 fields, no empties**: OPP-19 (Lee -02 draft + review, P2, reading /
    demo substrate) and OPP-20 (thaha -05, P4, reading); OPP-17 refreshed with
    the 2026-12-15 re-check (datatracker still rev 04, last updated 2026-10-28,
-   expires 2027-05-01 — no -05 exists). METRICS_BASELINE.csv gains five rows
-   (demo9, Lee -02, thaha -05, HN re-check, oauth.wtf feed), 29 rows / 11
-   fields, `confirmed_units` still 0 only.
+   expires 2027-05-01 — no -05 exists). METRICS_BASELINE.csv gains six rows
+   (demo9, Lee -02, thaha -05, HN re-check, oauth.wtf feed, staged Lee -02
+   reply draft), 30 rows / 11 fields, `confirmed_units` still 0 only.
 
 6. **Capabilities this run.** GitHub (gh, kliewerdaniel) remains the only
    verified write path; the cycle-08 branch push is the live proof. Exa and
