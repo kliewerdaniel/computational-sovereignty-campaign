@@ -113,3 +113,35 @@ Verified by live calls this cycle, not from docs. "Write" = can publish/execute 
 - Published this cycle = campaign repo branch `autonomous-cycle07` (GitHub push,
   verified by remote == HEAD). Everything else is staged/held with its exact
   blocker named.
+
+## Cycle 08 re-verification (2026-12-15)
+- GitHub (gh CLI, kliewerdaniel): WRITE re-verified by this cycle's branch
+  pushes `autonomous-cycle08` (b97aadf content -> ledger commit final); remote
+  matches HEAD, working tree clean, no commits to main.
+- HN: read works via the Firebase API (50800677 764/181; 50797510 696/381,
+  both unchanged from cycle 07). WRITE still needs interactive login; no
+  automated path.
+- Exa: LIVE — search returned results. Tavily: LIVE — search returned results.
+  USE for research.
+- Firecrawl: key present but API returns **HTTP 410 Gone** on /v1/search
+  (endpoint retired). SKIP; Jina/web_extract cover reads.
+- X: bearer token present but HTTP **403** on /2/search/recent; `xurl` absent.
+  BLOCKED for read and write; no OAuth user tokens
+  (X_ACCESS_TOKEN/X_CLIENT_SECRET unset).
+- YouTube: yt-dlp present, but no YouTube/Google upload credentials in the
+  environment. Unverified; BLOCKED.
+- Bluesky (external38 public search): read works. NO write tool in this MCP;
+  publishing BLOCKED.
+- HF/Discourse: page readable; the JSON API returns 404 for the topic. WRITE not
+  verified.
+- Vision (google/gemini-3.6-flash): still NOT available — 404 insufficient
+  credits (cycle 07). No new visual produced; nothing unverified entered the
+  publish set.
+- Ollama :11434 / Vox :7860: up (unchanged); not used (no video).
+- Datatracker API read live: draft-lee-wimse-local-tool-call-proof rev 02,
+  24 pages, 2026-12-15, expires 2027-06-18; draft-thaha-wimse-agent-evidence-
+  binding rev 05, 27 pages, 2026-12-13, expires 2027-06-16; draft-ni-wimse-ai-
+  agent-identity still rev 04 (last updated 2026-10-28, expires 2027-05-01).
+- Published this cycle = campaign repo branch `autonomous-cycle08` (GitHub push,
+  verified by remote == HEAD). Everything else is staged/held with its exact
+  blocker named.
