@@ -1,0 +1,12 @@
+CASE 1 clean chain, valid fields, anchored head: PASS (expect OK, got no problems)
+CASE 2 post-seal edit of actual outcome (no anchor): PASS (expect TAMPER, got ['HASH_MISMATCH seq=3'])
+CASE 3 middle record deleted (no anchor): PASS (expect GAP, got ['SEQ_GAP_OR_REORDER seq=3 at index 1', 'CHAIN_BREAK seq=3'])
+CASE 4 two records reordered (no anchor): PASS (expect GAP, got ['GENESIS_BROKEN', 'SEQ_GAP_OR_REORDER seq=2 at index 0', 'SEQ_GAP_OR_REORDER seq=1 at index 1', 'CHAIN_BREAK seq=1', 'CHAIN_BREAK seq=3'])
+CASE 5 full rewrite + recomputed hashes, no anchor: PASS (expect OK, got no problems)
+CASE 6 same rewrite against the original anchor: PASS (expect ANCHOR, got ['ANCHOR_MISMATCH: log rewritten after the anchor was taken'])
+CASE 7 valid hash, missing permissions (no anchor): PASS (expect GAP, got ['FIELD_GAP seq=1 missing=permissions', 'NO_PERMISSIONS seq=1'])
+
+SUMMARY: 7/7 cases as expected
+LIMIT: case 5 passes because nothing outside the log is checked; an
+attacker with both the log and the anchor passes (demo7 case 11).
+The anchor, not the hash, is what makes a rewrite detectable.
