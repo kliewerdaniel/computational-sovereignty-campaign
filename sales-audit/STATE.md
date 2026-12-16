@@ -1,5 +1,5 @@
 # SALES AUDIT STATE (max 30 lines)
-done: P0-P6 complete; proposals written; demo BUILT+RUN+VERIFIED (run-02, 7/7 claims, independent re-check); /go/amazon MERGED + production-verified; essay PUBLISHED 2026-12-05 (ee43ef5, browser-verified, CI green); security upgrade MERGED (PR #18: Next 16.5.0 + cross-spawn, CI green); campaign repo pushed (4114158); X thread d6 drafted; ledger created (campaigns/ledger.md)
+done: P0-P6 complete; proposals written; demo BUILT+RUN+VERIFIED (run-02, 7/7 claims, independent re-check); /go/amazon MERGED + production-verified; essay PUBLISHED 2026-12-05 (ee43ef5, browser-verified, CI green); security upgrade MERGED (PR #18: Next 16.5.0 + cross-spawn, CI green); campaign repo pushed (4114158); X thread d6 drafted; ledger created (campaigns/ledger.md); concept-CTA MERGED + production-verified 2026-12-16 (site e6fc5ab: article→CTA 51→149/214, CI+smoke green, ledger E06, E01 closed)
 decisions: KDP counts start now (author); no analytics; redirect=YES (branch-ready); banner fixes=YES; email capture=NO
 next: (a) xurl one-time auth by author (X thread d6 ready), (b) dev.to + Reddit credentials (none exist), (c) optional: owner-verified BOOK_LINKS entry for the essay context CTA, (d) start weekly loop
 blockers: none
