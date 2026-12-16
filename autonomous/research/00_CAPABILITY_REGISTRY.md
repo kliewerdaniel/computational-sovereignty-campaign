@@ -145,3 +145,37 @@ Verified by live calls this cycle, not from docs. "Write" = can publish/execute 
 - Published this cycle = campaign repo branch `autonomous-cycle08` (GitHub push,
   verified by remote == HEAD). Everything else is staged/held with its exact
   blocker named.
+
+## Cycle 09 re-verification (2026-12-16)
+- GitHub (gh CLI, kliewerdaniel): WRITE re-verified by this cycle's branch push
+  `autonomous-cycle09` (content commit -> ledger commit -> final metadata
+  commit); remote matches HEAD, working tree clean, no commits to main.
+- HN: read works via the Firebase API (50800677 764/181; 50797510 696/381,
+  unchanged; plus 47344702 K9 Audit 5/3). WRITE still needs interactive login;
+  no automated path.
+- Exa: **LIVE** — returned the Lee -02 revisions and other results. Tavily:
+  **LIVE** — returned the Aegis runtime-governance paper and local-first
+  governance material. USE for research.
+- Firecrawl: key present but API returns **HTTP 410 Gone** on /v1/search
+  (endpoint retired). SKIP; Jina/web_extract cover reads.
+- X: bearer token present but HTTP **403** on /2/search/recent; `xurl` absent.
+  BLOCKED for read and write; no OAuth user tokens (X_ACCESS_TOKEN/X_CLIENT_SECRET
+  unset).
+- YouTube: yt-dlp present, but no YouTube/Google upload credentials in the
+  environment. Unverified; BLOCKED.
+- Bluesky (external38 public search): read works — "WIMSE" returns 101 hits,
+  mostly the oauth.wtf bot; Lee -02 post dated 2026-12-15T08:00:02Z. NO write
+  tool in this MCP; publishing BLOCKED.
+- HF/Discourse: page readable; the JSON API returns 404 for the topic. WRITE not
+  verified.
+- Vision (google/gemini-3.6-flash): still NOT available — 404 insufficient
+  credits, re-verified this run by calling vision_analyze on a scratch image.
+  No new visual produced; nothing unverified entered the publish set.
+- Ollama :11434 up (new orcarouter/Qwen4-35B-A3B-abliterated model listed);
+  Vox :7860 **down** this run (connection refused). Not used (no video).
+- Datatracker document page read live: Lee draft resolves to -02, last updated
+  2026-12-14, 24 pages, expires 2027-06-18. The revisions endpoint path returns
+  404, so revision numbers come from document pages, not that endpoint.
+- Published this cycle = campaign repo branch `autonomous-cycle09` (GitHub push,
+  verified by remote == HEAD). Everything else is staged/held with its exact
+  blocker named.
