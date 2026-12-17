@@ -557,3 +557,51 @@
    keep the demo line and record the remaining spec questions. Author must fill
    KDP units; never infer them from clicks. If vision credits return, one
    graphic + vision-verify only.
+
+6. **Cycle 10 — grant lifecycle (demo11).** Discovered a new, live repo:
+   `webMethodMan/wimse-delegation-interop-profile` (Ezell profile, created and
+   pushed 2026-12-17T07:10Z, 38 files, 22 fixtures: 7 positive, 13 negative,
+   0 stars). Its conformance suite is the most directly usable fixture set for
+   this book found so far, because it separates *grant redemption* from *side
+   effect execution* — the distinction demo10's bundle does not cover. Read
+   POS-02/03 and NEG-10a/b/c/11/13 in full via the GitHub contents API (base64),
+   then wrote `autonomous/demos/demo11_grant_lifecycle.py` to encode them.
+
+   The suite's discriminator is the **operation_id, not the jti**: POS-03 and
+   NEG-10a are the same COMMITTED entry with a different operation_id, and
+   the same jti replay is answered from the receipt with zero new invocations
+   when the operation_id matches and denied as `jti_replay` when it does not.
+   A grant is single-use in effect, but the replay check is on the redemption
+   identity, not on the token alone. The demo asserts that distinction with a
+   positive receipt case and a replay denial in adjacent shapes.
+
+   First run failed NEG-11 and the failure was mine, not the fixture's: the toy
+   state machine had no parent chain, so a revoked root did not deny its
+   descendants and the call returned ALLOW 200 with one invocation. Fixed by
+   adding a `parent` link per entry and an ancestor walk in the revocation
+   check (bounded depth, no cycle assumption beyond the walk's seen set), then
+   re-ran: 10/10 checks plus one control (new operation_id on a COMMITTED jti
+   after the EXT-01 case still denies 403, 0 invocations). Log:
+   `autonomous/demos/demo11_output.log`.
+
+   Two honest limits recorded: NEG-13's 503 is modeled as "offline PEP plus an
+   aggregate constraint that cannot be enforced locally" — the fixture's exact
+   error semantics are summarized, not implemented as a full offline policy
+   engine. And **EXT-02** (IN_FLIGHT with an expired lease and PENDING
+   reconciliation) is the demo's own conservative rule — hold, never ALLOW and
+   never COMMITTED — because the Ezell fixtures do not cover it. It should not
+   be cited as profile text; it is the "unknown outcome is not success" rule
+   the book draws between a proposal and a permission.
+
+   `02_OPPORTUNITIES.csv` gains **OPP-23** (this repo, P4, reading) with the
+   observed counts and the defect/fix; it is now **23 rows / 11 fields, no
+   empties**. `METRICS_BASELINE.csv` gains a demo11 row, **34 rows / 11
+   fields**, `confirmed_units` still 0 only.
+
+7. **Capabilities this run.** No new integration probed: the cycle-10
+   deliverable was a local demo plus a repo read, so nothing about GitHub,
+   Exa/Tavily, X, YouTube, Bluesky, HN or vision changed since cycle 09.
+   Vox :7860 was still down, Ollama :11434 up. No visual: vision still 404
+   insufficient credits, and no brand cover asset exists in the repo, so the
+   skill's "derive the identity from the real brand asset" precondition is
+   still unmet — no visual was produced and none entered any publish set.
