@@ -1,6 +1,7 @@
 demo11_grant_lifecycle.py — single-use grant lifecycle (redemption vs. side effect)
 Grounds: draft-ezell-wimse-delegation-interop-profile -01; fixtures from
-webMethodMan/wimse-delegation-interop-profile (read 2026-12-17).
+webMethodMan/wimse-delegation-interop-profile (read 2026-12-17; POS-04/05/06,
+NEG-12 re-read 2026-12-18).
 Toy state machine, stdlib only. Not a secure protocol.
 
 [PASS] POS-02   ALLOW          200 inv=1 reason=None                                          :: fresh single-use grant transitions IN_FLIGHT -> COMMITTED once
@@ -12,12 +13,17 @@ Toy state machine, stdlib only. Not a secure protocol.
 [PASS] NEG-13   FAIL_CLOSED    503 inv=0 reason=unenforceable_constraint                      :: offline PEP with an unenforceable aggregate constraint fails closed instead of allowing
 [PASS] EXT-01   ALLOW          200 inv=1 reason=None                                          :: fresh grant after an ABORTED leaf is allowed (our control; not a fixture)
 [PASS] EXT-02   HOLD_AMBIGUOUS 409 inv=0 reason=operation_in_flight                           :: expired lease with PENDING reconciliation is held, never ALLOW and never COMMITTED (demo rule, not a fixture)
+[PASS] POS-04   ALLOW          200 inv=1 reason=None                                          :: status age exactly 300s (the limit) is still eligible: the boundary is inclusive
+[PASS] POS-06   ALLOW          200 inv=1 reason=None                                          :: status age 299s is within the limit
+[PASS] NEG-12   FAIL_CLOSED    503 inv=0 reason=revocation_stale                              :: status age 301s with no refresh is stale and fails closed (limit + 1)
+[PASS] POS-05   ALLOW          200 inv=1 reason=None                                          :: valid delegated A2A task with extension metadata: the chain arrives in the extension and the audience matches the task URI
+[PASS] POS-05-NEG DENY           403 inv=0 reason=invalid_binding                               :: valid chain but no extension in the message body: denied, not accepted as a header-only bearer
 
 invariants:
-  total downstream invocations = 2 (expected sum 2)
-  ALLOW(1) cases that created a COMMITTED entry = 2 (POS-02, EXT-01; POS-03 is a receipt)
+  total downstream invocations = 5 (expected sum 5)
+  ALLOW(1) cases that created a COMMITTED entry = 5 (POS-02, POS-04, POS-05, POS-06, EXT-01; POS-03 is a receipt)
   deny/hold/fail-closed cases that still invoked downstream = 0 (must be 0)
 [PASS] CONTROL new operation_id on COMMITTED jti -> DENY 403 inv=0
 
-10 checks, 0 failure(s)
+15 checks, 0 failure(s)
 RESULT: PASS

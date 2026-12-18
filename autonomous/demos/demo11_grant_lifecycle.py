@@ -7,7 +7,7 @@ Grounds:
     which implements Section 3.4 / 5.2: a single-use grant is tracked through
     IN_FLIGHT -> COMMITTED | ABORTED, with the grant redemption decoupled from
     the side effect so that an ambiguous retry is not a new execution.
-  * The fixtures this demo encodes (read 2026-12-17):
+  * The fixtures this demo encodes (read 2026-12-17, re-read 2026-12-18):
       POS-02 single-use jti, prior entry UNSEEN        -> ALLOW 200, 1 invocation
       POS-03 COMMITTED + CONFIRMED_EXECUTED, same operation_id on retry
                                                     -> ALLOW 200, 0 invocations
@@ -16,6 +16,26 @@ Grounds:
       NEG-10c ABORTED + CONFIRMED_NOT_EXECUTED         -> DENY 403 reauth_required
       NEG-11 root jti revoked in the status list       -> DENY 401 grant-revoked
       NEG-13 offline PEP + max_subtree constraint      -> FAIL_CLOSED 503
+      POS-04 cached status age 300s (inclusive limit)  -> ALLOW 200, 1 invocation
+      POS-06 cached status age 299s (within limit)     -> ALLOW 200, 1 invocation
+      NEG-12 cached status age 301s + failed refresh   -> FAIL_CLOSED 503
+                                                    revocation-stale, 0 invocations
+      POS-05 valid A2A HTTP delegation in extension     -> ALLOW 200, 1 invocation
+                                                    metadata (urn:...:delegation:v1)
+      POS-05 NEG valid chain but no extension in the message
+                                                    -> DENY 403 invalid-binding, 0
+  * The status-age boundary is inclusive: age == max_status_age_secs is still
+    eligible, age == limit + 1 is stale and fails closed. POS-04 and POS-06
+    differ by one second; NEG-12 is the same shape at limit + 1 with no
+    refresh available. The demo therefore tests the boundary, not just the
+    two sides of it.
+  * POS-05 binds the grant chain through the A2A extension metadata
+    (urn:ietf:params:wimse:a2a:delegation:v1) rather than a WIMSE header,
+    with A2A-Version 1.0 and the leaf audience equal to the task URI. The
+    demo checks the extension URN in both the header and the JSON-RPC message
+    and that the metadata chain equals the fixture chain before it will
+    allow. That is the binding the fixture is testing: the chain must arrive
+    through the extension, not just be present.
   * The discriminator the fixtures expose is the operation_id, not the jti: a
     retry carrying the same operation_id is answered from the committed receipt
     with zero new effects; a new operation_id on an already COMMITTED jti is a
@@ -47,13 +67,22 @@ Cases (each checked against its expected outcome; exit 0 iff all match):
   5. NEG-10c ABORTED + CONFIRMED_NOT_EXECUTED -> DENY 403 reauth_required, 0.
   6. NEG-11 revoked root -> DENY 401 grant-revoked, 0, no hop disclosure.
   7. NEG-13 offline + max_subtree -> FAIL_CLOSED 503 could_not_verify, 0.
-  8. EXT-01 fresh grant after ABORTED (reauth path) -> ALLOW 200, 1 invocation.
+  8. POS-04 status age == max (300s) -> ALLOW 200, 1 invocation: the limit is
+     inclusive, so exactly-at-limit stays eligible.
+  9. POS-06 status age 299s -> ALLOW 200, 1 invocation.
+ 10. NEG-12 status age 301s with failed refresh -> FAIL_CLOSED 503
+     revocation-stale, 0: limit + 1 is stale and must not be served.
+ 11. POS-05 valid A2A HTTP delegation via extension metadata -> ALLOW 200, 1.
+ 12. EXT-01 fresh grant after ABORTED (reauth path) -> ALLOW 200, 1 invocation.
      (Grounded in NEG-10c's "reauth required"; the fresh-grant positive is our
      control, not a fixture.)
-  9. EXT-02 IN_FLIGHT with expired lease and PENDING reconciliation -> HOLD,
+ 13. EXT-02 IN_FLIGHT with expired lease and PENDING reconciliation -> HOLD,
      never ALLOW and never COMMITTED. This case is the demo's own conservative
      rule: an unknown outcome is not a success. The Ezell fixtures do not cover
      it, so it is labelled EXT and should not be cited as spec text.
+ 14. POS-05 NEG valid chain but no extension in the message body -> DENY
+     403 invalid-binding, 0: the header alone is not enough to authorize a
+     delegation, so the negative path is asserted, not just assumed.
 
 Stdlib only. Exit 0 iff every case behaves as expected.
 
@@ -124,18 +153,55 @@ def ancestors(reg: dict[str, Entry], jti: str, depth: int = 8) -> list[str]:
     return out
 
 
+def validate_a2a_binding(request: dict, grant_chain: list[dict]) -> tuple[bool, str]:
+    """POS-05: the chain must arrive through the A2A extension metadata, not
+    only be present somewhere. Checks the version, both URN positions, an
+    exact chain match, and that the leaf audience is the task URI."""
+    urn = "urn:ietf:params:wimse:a2a:delegation:v1"
+    if request.get("method") != "POST":
+        return False, "method_not_post"
+    headers = request.get("headers", {})
+    if headers.get("A2A-Version") != "1.0":
+        return False, "a2a_version_missing"
+    if urn not in str(headers.get("A2A-Extensions", "")).split():
+        return False, "extension_header_missing"
+    message = request.get("body", {}).get("params", {}).get("message", {})
+    if urn not in message.get("extensions", []):
+        return False, "extension_body_missing"
+    metadata = message.get("metadata", {}).get(urn, {})
+    if metadata.get("delegation_chain") != [c["token"] for c in grant_chain]:
+        return False, "chain_mismatch"
+    leaf = grant_chain[-1]["decoded_claims"]
+    if request.get("uri") != leaf.get("aud"):
+        return False, "audience_mismatch"
+    return True, ""
+
+
 def decide(
     entries: dict[str, Entry],
-    jti: str,
-    action_id: str,
-    operation_id: str,
-    now: int,
-    offline_mode: bool,
-    aggregate_constraint: bool,
-    revoked_roots: set[str],
+    request: dict,
+    trust: dict,
+    grant_chain: list[dict] | None = None,
 ) -> tuple[Decision, dict[str, Entry]]:
     """Return (decision, registry). Registry is mutated only on COMMITTED."""
     reg = entries
+    jti = request["jti"]
+    action_id = request["action_id"]
+    operation_id = request["operation_id"]
+    now = request["now_unix"]
+    offline_mode = request["offline_mode"]
+    aggregate_constraint = request["aggregate_constraint"]
+    revoked_roots = trust["revoked_roots"]
+
+    if trust.get("binding") == "a2a-http":
+        ok, why = validate_a2a_binding(request, grant_chain or [])
+        if not ok:
+            # A valid grant chain presented without the A2A extension binding
+            # is not a delegation over A2A HTTP; deny rather than fall back
+            # to the header path.
+            return (Decision(DENY, 403, "policy", "invalid_binding",
+                             "urn:ietf:params:wimse:error:invalid-binding", 0, False), reg)
+
     if jti in revoked_roots or any(a in revoked_roots for a in ancestors(reg, jti)):
         # Root or intermediate revocation denies the whole chain without naming
         # the revoked hop (NEG-11: disclose_revoked_hop = false).
@@ -148,6 +214,19 @@ def decide(
         return (
             Decision(FAIL_CLOSED, 503, "could_not_verify", "unenforceable_constraint",
                      "urn:ietf:params:wimse:error:unenforceable-constraint", 0),
+            reg,
+        )
+
+    # Status freshness: the revocation list is cached for at most max_age secs,
+    # and the limit is inclusive (POS-04 at exactly 300 still serves; NEG-12
+    # at 301 with no refresh fails closed). A stale list is not evidence of
+    # non-revocation.
+    resolved = trust.get("status_resolved_at")
+    max_age = trust.get("max_status_age_secs")
+    if resolved is not None and max_age is not None and (now - resolved) > max_age:
+        return (
+            Decision(FAIL_CLOSED, 503, "availability", "revocation_stale",
+                     "urn:ietf:params:wimse:error:revocation-stale", 0),
             reg,
         )
 
@@ -220,16 +299,7 @@ def decide(
 def run_case(case_id: str, expected: dict, setup: dict[str, Entry], request: dict,
              trust: dict) -> tuple[bool, Decision, dict[str, Entry]]:
     reg = {k: Entry(**v) for k, v in setup.items()}
-    decision, reg = decide(
-        reg,
-        request["jti"],
-        request["action_id"],
-        request["operation_id"],
-        request["now_unix"],
-        request["offline_mode"],
-        request["aggregate_constraint"],
-        trust["revoked_roots"],
-    )
+    decision, reg = decide(reg, request, trust, trust.get("grant_chain"))
     checks = {
         "decision": decision.decision == expected["decision"],
         "http_status": decision.http_status == expected["http_status"],
@@ -366,13 +436,140 @@ CASES: list[tuple[str, dict, dict[str, Entry], dict, dict, str]] = [
         {"revoked_roots": set()},
         "expired lease with PENDING reconciliation is held, never ALLOW and never COMMITTED (demo rule, not a fixture)",
     ),
+    (
+        "POS-04",
+        {"decision": "ALLOW", "http_status": 200, "outcome_class": "allow",
+         "reason_code": None, "problem_type": None, "downstream_invocations": 1},
+        {"jti-root-pos-04": {"jti": "jti-root-pos-04", "action_id": "act-pos-04",
+                            "operation_id": "op-pos-04", "state": "UNSEEN"},
+         "jti-leaf-pos-04": {"jti": "jti-leaf-pos-04", "action_id": "act-pos-04",
+                            "operation_id": "op-pos-04", "state": "UNSEEN",
+                            "parent": "jti-root-pos-04"}},
+        {"jti": "jti-leaf-pos-04", "action_id": "act-pos-04", "operation_id": "op-pos-04",
+         "now_unix": 1765584000, "offline_mode": False, "aggregate_constraint": False},
+        {"revoked_roots": set(), "status_resolved_at": 1765583700,
+         "max_status_age_secs": 300},
+        "status age exactly 300s (the limit) is still eligible: the boundary is inclusive",
+    ),
+    (
+        "POS-06",
+        {"decision": "ALLOW", "http_status": 200, "outcome_class": "allow",
+         "reason_code": None, "problem_type": None, "downstream_invocations": 1},
+        {"jti-root-pos-06": {"jti": "jti-root-pos-06", "action_id": "act-pos-06",
+                            "operation_id": "op-pos-06", "state": "UNSEEN"},
+         "jti-leaf-pos-06": {"jti": "jti-leaf-pos-06", "action_id": "act-pos-06",
+                            "operation_id": "op-pos-06", "state": "UNSEEN",
+                            "parent": "jti-root-pos-06"}},
+        {"jti": "jti-leaf-pos-06", "action_id": "act-pos-06", "operation_id": "op-pos-06",
+         "now_unix": 1765584000, "offline_mode": False, "aggregate_constraint": False},
+        {"revoked_roots": set(), "status_resolved_at": 1765583701,
+         "max_status_age_secs": 300},
+        "status age 299s is within the limit",
+    ),
+    (
+        "NEG-12",
+        {"decision": "FAIL_CLOSED", "http_status": 503, "outcome_class": "availability",
+         "reason_code": "revocation_stale",
+         "problem_type": "urn:ietf:params:wimse:error:revocation-stale",
+         "downstream_invocations": 0},
+        {"jti-root-neg-12": {"jti": "jti-root-neg-12", "action_id": "act-neg-12",
+                            "operation_id": "op-neg-12", "state": "UNSEEN"},
+         "jti-leaf-neg-12": {"jti": "jti-leaf-neg-12", "action_id": "act-neg-12",
+                            "operation_id": "op-neg-12", "state": "UNSEEN",
+                            "parent": "jti-root-neg-12"}},
+        {"jti": "jti-leaf-neg-12", "action_id": "act-neg-12", "operation_id": "op-neg-12",
+         "now_unix": 1765584000, "offline_mode": False, "aggregate_constraint": False},
+        {"revoked_roots": set(), "status_resolved_at": 1765583699,
+         "max_status_age_secs": 300},
+        "status age 301s with no refresh is stale and fails closed (limit + 1)",
+    ),
+    (
+        "POS-05",
+        {"decision": "ALLOW", "http_status": 200, "outcome_class": "allow",
+         "reason_code": None, "problem_type": None, "downstream_invocations": 1},
+        {"jti-root-pos-05": {"jti": "jti-root-pos-05", "action_id": "act-pos-05",
+                            "operation_id": "op-pos-05", "state": "UNSEEN"},
+         "jti-leaf-pos-05": {"jti": "jti-leaf-pos-05", "action_id": "act-pos-05",
+                            "operation_id": "op-pos-05", "state": "UNSEEN",
+                            "parent": "jti-root-pos-05"}},
+        {
+            "jti": "jti-leaf-pos-05",
+            "action_id": "act-pos-05",
+            "operation_id": "op-pos-05",
+            "now_unix": 1765584000,
+            "offline_mode": False,
+            "aggregate_constraint": False,
+            "uri": "https://a2a.example.org/tasks/send",
+            "method": "POST",
+            "headers": {
+                "A2A-Version": "1.0",
+                "A2A-Extensions": "urn:ietf:params:wimse:a2a:delegation:v1",
+            },
+            "body": {
+                "jsonrpc": "2.0",
+                "method": "SendMessage",
+                "params": {
+                    "message": {
+                        "extensions": ["urn:ietf:params:wimse:a2a:delegation:v1"],
+                        "metadata": {
+                            "urn:ietf:params:wimse:a2a:delegation:v1": {
+                                "delegation_chain": [
+                                    "eyJhbG...s35Q",
+                                    "eyJhbG...Zxhw",
+                                ],
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        {"binding": "a2a-http",
+         "grant_chain": [
+             {"token": "eyJhbG...s35Q", "decoded_claims": {"aud": "https://a2a.example.org/tasks/send"}},
+             {"token": "eyJhbG...Zxhw", "decoded_claims": {"aud": "https://a2a.example.org/tasks/send"}},
+         ],
+         "revoked_roots": set(), "status_resolved_at": 1765583980,
+         "max_status_age_secs": 300},
+        "valid delegated A2A task with extension metadata: the chain arrives in "
+        "the extension and the audience matches the task URI",
+    ),
+    (
+        "POS-05-NEG",
+        {"decision": "DENY", "http_status": 403, "outcome_class": "policy",
+         "reason_code": "invalid_binding",
+         "problem_type": "urn:ietf:params:wimse:error:invalid-binding",
+         "downstream_invocations": 0},
+        {"jti-leaf-pos-05-n": {"jti": "jti-leaf-pos-05-n", "action_id": "act-pos-05-n",
+                              "operation_id": "op-pos-05-n", "state": "UNSEEN"}},
+        {"jti": "jti-leaf-pos-05-n", "action_id": "act-pos-05-n", "operation_id": "op-pos-05-n",
+         "now_unix": 1765584000, "offline_mode": False, "aggregate_constraint": False,
+         "uri": "https://a2a.example.org/tasks/send",
+         "method": "POST",
+         "headers": {"A2A-Version": "1.0",
+                     "A2A-Extensions": "urn:ietf:params:wimse:a2a:delegation:v1"},
+         "body": {"jsonrpc": "2.0", "method": "SendMessage",
+                  "params": {"message": {}}},
+        },
+        {"binding": "a2a-http",
+         "grant_chain": [
+             {"token": "eyJhbG...s35Q",
+              "decoded_claims": {"aud": "https://a2a.example.org/tasks/send"}},
+             {"token": "eyJhbG...Zxhw",
+              "decoded_claims": {"aud": "https://a2a.example.org/tasks/send"}},
+         ],
+         "revoked_roots": set(), "status_resolved_at": 1765583980,
+         "max_status_age_secs": 300},
+        "valid chain but no extension in the message body: denied, not accepted "
+        "as a header-only bearer",
+    ),
 ]
 
 
 def main() -> int:
     print("demo11_grant_lifecycle.py — single-use grant lifecycle (redemption vs. side effect)")
     print("Grounds: draft-ezell-wimse-delegation-interop-profile -01; fixtures from")
-    print("webMethodMan/wimse-delegation-interop-profile (read 2026-12-17).")
+    print("webMethodMan/wimse-delegation-interop-profile (read 2026-12-17; POS-04/05/06,")
+    print("NEG-12 re-read 2026-12-18).")
     print("Toy state machine, stdlib only. Not a secure protocol.\n")
 
     failures = 0
@@ -402,7 +599,7 @@ def main() -> int:
     print(f"  total downstream invocations = {total_invocations} "
           f"(expected sum {expected_total})")
     print(f"  ALLOW(1) cases that created a COMMITTED entry = {created_commits} "
-          f"(POS-02, EXT-01; POS-03 is a receipt)")
+          f"(POS-02, POS-04, POS-05, POS-06, EXT-01; POS-03 is a receipt)")
     print(f"  deny/hold/fail-closed cases that still invoked downstream = {hold_or_deny_with_effect} (must be 0)")
 
     # A negative control: a COMMITTED jti presented with a new operation_id after
@@ -410,8 +607,13 @@ def main() -> int:
     reg = {"jti-leaf-pos-02b": Entry(jti="jti-leaf-pos-02b", action_id="act-pos-02b",
                                     operation_id="op-pos-02b", state="COMMITTED",
                                     outcome_digest="toy")}
-    d, _ = decide(reg, "jti-leaf-pos-02b", "act-pos-02b", "op-pos-02b-fresh",
-                  1765584200, False, False, set())
+    d, _ = decide(
+        reg,
+        {"jti": "jti-leaf-pos-02b", "action_id": "act-pos-02b",
+         "operation_id": "op-pos-02b-fresh", "now_unix": 1765584200,
+         "offline_mode": False, "aggregate_constraint": False},
+        {"revoked_roots": set()},
+    )
     ctrl_ok = d.decision == DENY and d.http_status == 403 and d.downstream_invocations == 0
     print(f"[{'PASS' if ctrl_ok else 'FAIL'}] CONTROL new operation_id on COMMITTED jti -> "
           f"{d.decision} {d.http_status} inv={d.downstream_invocations}")

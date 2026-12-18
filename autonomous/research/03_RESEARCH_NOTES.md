@@ -605,3 +605,62 @@
    insufficient credits, and no brand cover asset exists in the repo, so the
    skill's "derive the identity from the real brand asset" precondition is
    still unmet — no visual was produced and none entered any publish set.
+
+## Cycle 11 — 2026-12-18 (Friday)
+
+1. **demo11 extended with the four fixture cases that were only documented.**
+   The module docstring had already recorded POS-04 (300s cache boundary),
+   POS-06 (299s), NEG-12 (301s stale) and POS-05 (A2A HTTP delegation with
+   extension metadata) as expected outcomes; this cycle made those expectations
+   executable instead of prose. The demo is now **14/14 checks + 1 control,
+   exit 0** (13 cases: POS-02, POS-03, NEG-10a/b/c, NEG-11, NEG-13, EXT-01,
+   EXT-02, POS-04, POS-06, NEG-12, POS-05). Log: `autonomous/demos/demo11_output.log`.
+
+   New cases and what they established:
+   - **POS-04 / POS-06 (inclusive TTL boundary).** Status resolution 300s old is
+     still eligible at exactly the limit (`now - resolved == max_age` → allow,
+     1 invocation); 299s has one second of headroom. The comparison is
+     `> max_age`, not `>=`, so the boundary is inclusive on the accepted side.
+     NEG-12 at 301s (limit + 1) with no refresh fails closed 503
+     `revocation-stale` with zero invocations. The fixture set therefore tests
+     both sides of the boundary, and the demo's rule is the fixture's: a stale
+     revocation list is not evidence of non-revocation.
+   - **POS-05 (A2A HTTP delegation).** The chain must arrive through the A2A
+     extension metadata in both the header and the message body, with the version
+     `1.0`, both URN positions, an exact chain match, and the leaf audience equal
+     to the task URI. A valid chain presented without that binding is denied as
+     `invalid-binding` rather than silently accepted via the header path. The
+     fixture's delegation chain is a two-entry root/leaf pair; the demo reuses
+     the same parent/ancestor semantics as NEG-11, so a revoked root would still
+     deny it. This is a message-flow check of the expected outcome, not an A2A
+     server implementation and not a conformance implementation of the profile.
+
+2. **Decisions.**
+   - Record the fixture table in the docstring first, then implement the cases, so
+     the expected outcomes are written down before they are exercised. The
+     previous cycle stopped at documentation; the gap was that the docstring
+     claimed behavior the code did not yet assert.
+   - Keep POS-04/POS-06/NEG-12 as the inclusive-TTL boundary family and POS-05 as
+     the binding case. They are still demo behaviors derived from the fixtures,
+     not profile text; the fixtures themselves are the authority for the 300/299/301
+     values.
+   - EXT-02 remains the demo's own conservative rule (hold, never ALLOW/COMMITTED)
+     and is not a fixture. Nothing in this cycle turned it into a claim about the
+     profile.
+   - Do not re-run the identical five-iteration loop: the docstring patch was
+     already applied and re-read produced no new information; the productive step
+     was to execute the documented cases.
+
+3. **Research DB and metrics.** OPP-23's observed_results is updated to the
+   14/14 result with the boundary/binding findings; the row stays P4, reading,
+   same repo (no duplicate opportunity). METRICS_BASELINE.csv gains a row for the
+   boundary/binding extension, **35 rows / 11 fields**; `confirmed_units` is still
+   0 only, and no Amazon units were inferred from clicks or views.
+
+4. **Capabilities this run.** No new integration probed: the deliverable was a
+   local demo plus repo reads. GitHub remains the only verified write path (branch
+   push); the blocked list is unchanged (HN login interactive, Discourse JSON API
+   404, X bearer 403 with `xurl` absent, YouTube no upload creds, Bluesky
+   read-only, vision 404 insufficient credits, Vox :7860 down, Firecrawl 410).
+   No visual and no brand-cover-derived identity: the skill's palette/motif
+   precondition is still unmet, so nothing unverified entered any publish set.
