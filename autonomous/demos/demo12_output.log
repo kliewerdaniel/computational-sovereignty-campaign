@@ -1,0 +1,35 @@
+fixture    model          http/reason                                          expected       invocations
+--------------------------------------------------------------------------------------------------------------
+POS-01     ALLOW          200                                                  ALLOW          1
+POS-02     ALLOW          200                                                  ALLOW          1
+POS-03     ALLOW          200                                                  ALLOW          0
+POS-04     ALLOW          200                                                  ALLOW          1
+POS-05     ALLOW          200                                                  ALLOW          1
+POS-06     ALLOW          200                                                  ALLOW          1
+POS-07     ALLOW          200                                                  ALLOW          1
+NEG-01     DENY           403 scope_escalation                                 DENY           0
+NEG-02     DEFERRED       DENY                                                 -              -
+NEG-03     DENY           403 depth_exceeded                                   DENY           0
+NEG-04     DENY           403 redelegation_disallowed                          DENY           0
+NEG-05     DENY           403 aud_mismatch                                     DENY           0
+NEG-06     DEFERRED       DENY                                                 -              -
+NEG-07     DEFERRED       DENY                                                 -              -
+NEG-08     DEFERRED       DENY                                                 -              -
+NEG-09     DENY           401 grant_expired                                    DENY           0
+NEG-10a    DENY           403 jti_replay                                       DENY           0
+NEG-10b    HOLD_AMBIGUOUS 409 operation_in_flight                              HOLD_AMBIGUOUS 0
+NEG-10c    DENY           403 pre_dispatch_aborted_reauth_required             DENY           0
+NEG-11     DENY           401 revoked                                          DENY           0
+NEG-12     FAIL_CLOSED    503 revocation_stale                                 FAIL_CLOSED    0
+NEG-13     FAIL_CLOSED    503 unenforceable_constraint                         FAIL_CLOSED    0
+
+executable: 18   matched: 18   mismatched: 0
+deferred:   4  (wire material not present in fixture export)
+  - NEG-02: expected DENY; broken parent linkage requires the parent token digest; tokens are redacted
+  - NEG-06: expected DENY; DPoP proof key thumbprint is in the proof header, not in the grant claims
+  - NEG-07: expected DENY; DPoP ath (sha256 of the presented grant) is in the proof header, not in the grant claims
+  - NEG-08: expected DENY; issuer/signature provenance lives in the token header/JWS; the export redacts tokens and the decoded claims carry only the trusted iss
+
+tamper control (NEG-10a state -> UNSEEN): ALLOW 200 inv=1  [OK]
+
+RESULT: PASS
