@@ -1,0 +1,28 @@
+demo13_evidence_binding_admission.py -- admission model, draft-thaha-wimse-agent-evidence-binding-05 s5.2
+fixed clock NOW=1798000000, skew=60s
+
+CASE     EXPECT    GOT       VERDICT DETAIL
+----------------------------------------------------------------------------------------------------
+POS-01   ALLOW     ALLOW     PASS    ALLOW     reason=-                                          basis=1797999990   source=token_cache
+POS-02   ALLOW     ALLOW     PASS    ALLOW     reason=-                                          basis=1798000000   source=serving_party_check
+POS-03   ALLOW     ALLOW     PASS    ALLOW     reason=-                                          basis=1798000000   source=serving_party_check
+POS-04   ALLOW     ALLOW     PASS    ALLOW     reason=-                                          basis=1797999980   source=token_cache
+POS-05   ALLOW     ALLOW     PASS    ALLOW     reason=-                                          basis=1797999970   source=token_cache
+NEG-01   BLOCK     BLOCK     PASS    BLOCK     reason=assurance_insufficient                     basis=None         source=-
+NEG-02   BLOCK     BLOCK     PASS    BLOCK     reason=assurance_suspended                        basis=None         source=-
+NEG-03   BLOCK     BLOCK     PASS    BLOCK     reason=unaccepted_agent_registration_authority    basis=None         source=-
+NEG-04   BLOCK     BLOCK     PASS    BLOCK     reason=credential_key_mismatch                    basis=None         source=-
+NEG-05   BLOCK     BLOCK     PASS    BLOCK     reason=principal_not_entitled                     basis=None         source=-
+NEG-06   BLOCK     BLOCK     PASS    BLOCK     reason=evidence_absent                            basis=None         source=-
+NEG-07   BLOCK     BLOCK     PASS    BLOCK     reason=caller_ref_digest_mismatch                 basis=None         source=-
+NEG-08   BLOCK     BLOCK     PASS    BLOCK     reason=caller_ref_unlinked                        basis=None         source=-
+NEG-09   BLOCK     BLOCK     PASS    BLOCK     reason=caller_ref_not_covered                     basis=None         source=-
+NEG-10   BLOCK     BLOCK     PASS    BLOCK     reason=caller_ref_replay                          basis=None         source=-
+POS-06   ALLOW     ALLOW     PASS    ALLOW     reason=-                                          basis=1797999995   source=token_cache
+DEF-01   DEFERRED  DEFERRED  PASS    DEFERRED  reason=cd_representation_divergence               basis=1797999995   source=token_cache
+NEG-10R  ALLOW     ALLOW     PASS    ALLOW     reason=-                                          basis=1797999995   source=token_cache
+----------------------------------------------------------------------------------------------------
+executable: 17 (17 pass, 0 fail), deferred: 1, total: 18
+
+Tamper control: removing the prior admission from the serving-party state turns NEG-10's BLOCK into ALLOW, so the replay rule is driven by recorded admissions, not by the receipt id.
+Exit 0
