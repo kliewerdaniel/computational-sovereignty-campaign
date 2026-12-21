@@ -1,0 +1,26 @@
+demo14_directive_verification.py
+Model of draft-kmbr-wimse-agent-directive-signing-00 s4.2/4.3/5.4/6.1/6.2/6.3/9.1-9.6 (reading aid)
+Toy HMAC-SHA384 for ES384; no JWS/CMS/certs; not a secure protocol.
+Clock: 2026-12-21T08:00:00Z (now=1797840000); window=300s
+
+CASE  POS-01  expect=ACTED                        got=ACTED                        PASS  fresh valid directive; reason=allowed; llm_consume=1
+CASE  POS-02  expect=ACTED                        got=ACTED                        PASS  list-form audience; reason=allowed; llm_consume=1
+CASE  NEG-01  expect=DENIED                       got=DENIED                       PASS  post-signing byte flip; reason=digest_mismatch
+CASE  NEG-02  expect=DENIED                       got=DENIED                       PASS  audience mismatch; reason=audience_mismatch
+CASE  NEG-03  expect=DENIED                       got=DENIED                       PASS  missing audience; reason=audience_missing
+CASE  NEG-04  expect=DENIED                       got=DENIED                       PASS  expired; reason=expired_signature
+CASE  NEG-05  expect=DENIED                       got=DENIED                       PASS  stale iat; reason=stale_iat
+CASE  NEG-06  expect=DENIED                       got=DENIED                       PASS  freshness without iat; reason=missing_iat
+CASE  NEG-07  expect=DENIED                       got=DENIED                       PASS  replayed jti; reason=replay
+CASE  NEG-08  expect=DENIED                       got=DENIED                       PASS  'none' algorithm; reason=algorithm_not_allowed
+CASE  NEG-09  expect=DENIED                       got=DENIED                       PASS  non-allow-listed alg; reason=algorithm_not_allowed
+CASE  NEG-10  expect=DENIED                       got=DENIED                       PASS  revoked signer; reason=signer_revoked
+CASE  NEG-11  expect=DENIED                       got=DENIED                       PASS  unknown kid; reason=unknown_signer
+CASE  NEG-12  expect=DENIED                       got=DENIED                       PASS  re-encoded claims, old signature; reason=signature_mismatch; retry still signature_mismatch
+CASE  NEG-13  expect=DENIED                       got=DENIED                       PASS  missing media type; reason=media_type_missing
+CASE  SEM-01  expect=DENIED                       got=DENIED                       PASS  verification=ALLOW; semantic gate denies; llm_consume=0 (9.2/9.3)
+CASE  TC-01   expect=DENIED                       got=DENIED                       PASS  signature zeroed; reason=signature_mismatch
+CASE  TC-02   expect=DENIED                       got=DENIED                       PASS  identical re-run; reason=digest_mismatch; no repair/retry
+
+SUMMARY executable=18 pass=18 fail=0 deferred=0
+NOTE: toy model; no JWS/CMS/X.509/CRL/OCSP/ML-DSA; in-process replay; semantic gate is a phrase filter.
