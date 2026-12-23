@@ -179,3 +179,33 @@ Verified by live calls this cycle, not from docs. "Write" = can publish/execute 
 - Published this cycle = campaign repo branch `autonomous-cycle09` (GitHub push,
   verified by remote == HEAD). Everything else is staged/held with its exact
   blocker named.
+
+## Cycles 14–15 (live re-checks)
+
+- **demo15_call_proof.py** (stdlib toy of draft-lee rev 02): 30/30 executable pass,
+  0 fail, deterministic across two byte-identical runs, `py_compile` OK, exit 0.
+  Fixed before shipping: duplicate `event` kwarg in `_record()` (19 spurious
+  fails) and missing top-level `consumedAttempt` on replay denials.
+- **execution-boundary-cycle15.png**: 1080x1350, 114,688 bytes,
+  sha256 `aff07fc80ddcf1b8633dd15e6254f40ff8a08f6b4ad170349290a3d289db4ed3`;
+  built through `tools/cs_design.py`; 20 text boxes, QA PASS, deterministic.
+  Verified by local `lfm3-omni:latest` reading all text (no external vision:
+  `google/gemini-3.6-flash` still 404 insufficient credits, last checked
+  2026-12-21).
+- **GitHub write**: verified live by push + remote == HEAD (cycle 09, carried
+  through 15; no publish this cycle).
+- **HN** (Algolia API, read only): 50630277 1/0; 47029478 1/0 (2026-02-16);
+  47267024 6/3 (2026-03-05); 49833885 1/0 (2026-09-24); 48879241 4/0
+  (2026-07-12); 47208971 1/1 (2026-03-01). No replies, no comments, no
+  AI-assisted contribution.
+- **GitHub API metadata** (no write): aegisora 25 stars/MIT/updated
+  2026-12-22T14:09:19Z/README 9,604; motebit 6 stars/Apache-2.0 + BSL 1.1/
+  README 36,921; citadel-protocol 1 star/GPL-3.0/README 14,189.
+- **Datatracker API**: Lee rev 02 (24 pp, expires 2027-06-18), kmbr rev 00
+  (37 pp, expires 2027-06-21); no new revision; revisions endpoint path 404.
+- **Bluesky**: read-only MCP path; direct public search endpoint returns HTTP
+  501. No write tool — publishing BLOCKED.
+- **Ollama :11434**: up; `lfm3-omni:latest` used as the multimodal verifier.
+  **Vox :7860**: connection refused at the start of this run -> no new video.
+- **vision** (`google/gemini-3.6-flash`): not re-called this run; last check
+  2026-12-21 = 404 insufficient credits. No new visual claimed verified by it.

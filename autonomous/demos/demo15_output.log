@@ -1,0 +1,36 @@
+demo15_call_proof.py — toy model of draft-lee-wimse-local-tool-call-proof rev 02
+Toy: HMAC in place of signatures; in-process peers; JCS-shaped canonicalization;
+      small policy language; not a secure protocol or conformance implementation.
+
+PASS D1 digest deterministic, base64url, non-trivial
+PASS D2 key-order / float / nested canonical equivalence
+PASS D3 Action Digest binds target and proof is target-specific
+PASS D4 no argument normalization (traversal stays distinct)
+PASS D5 absent arguments == empty object
+PASS H1 identity from authenticated peer, not request body
+PASS H2 policy deny (shell/exec) issues no proof
+PASS H3 approval flow: required -> bound approval -> execute
+PASS H4 approval bound to Action Digest, not reusable
+PASS H5 approval reuse rejected
+PASS V1 valid delegated path executes once with checks
+PASS V2 agent has no CA key material
+PASS V3 tampered proof -> invalid, no execute
+PASS V4 proof for A presented for B -> mismatch
+PASS V5 replay -> replayed with consumedAttempt, no execute
+PASS V6 expired proof -> expired/reissue, no execute
+PASS V7 unknown evidence type -> unknownType/availability
+PASS V8 missing evidence -> missing/reissue; issuance unavailable too
+PASS V9 CA unreachable without direct key -> authorityUnavailable/retry
+PASS V10 no valid policy -> policyUnavailable, fail closed
+PASS V11 policy rollback rejected; v2 remains
+PASS V12 tampered policy signature rejected; allow does not apply
+PASS E1 direct proof executes once
+PASS E2 direct replay rejected with consumedAttempt
+PASS E3 direct proof expired while deferred
+PASS E4 direct proof without a key -> authorityUnavailable
+PASS F1 records carry Proof Reference/attempt, never proof value
+PASS F2 authorized with start unobserved, not executed/rejected
+PASS G1 read proof does not authorize write
+PASS G2 T1 boundary: permitted action still executes (not prevented)
+
+30/30 executable pass, 0 fail
