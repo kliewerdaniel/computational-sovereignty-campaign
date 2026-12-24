@@ -1,0 +1,58 @@
+demo16_retrieval_citation_ledger.py — toy ledger: passage != evidence
+  doc-a pin 70390b2ca1d3ae63...  chunks ['doc-a-c01', 'doc-a-c02']
+  doc-b pin 1b03bfe743df59b4...  chunks ['doc-b-c01', 'doc-b-c02']
+  trust anchor = pin (out-of-band manifest); the index is not trusted
+
+PASS G1 roundtrip: index rebuilt from store is identical
+  status=checkPassed reason=- cites=doc-a-c01 | roundtrip rebuild identical
+PASS G2 CRLF transport does not change the digest
+  status=checkPassed reason=- cites=doc-a-c01 | CRLF store verified against LF pin
+PASS G3 empty document rejected at index time
+  status=checkPassed reason=- cites=- | empty document rejected at index time
+PASS V1 good document, exact quote, verified span -> supported
+  status=supported reason=- cites=doc-a-c01
+PASS V2 two chunks, quote the second -> supported
+  status=supported reason=- cites=doc-a-c02
+PASS V3 same retrieval, claim without a quote -> unverified/noBinding
+  status=unverified reason=noBinding cites=doc-a-c01 | claim has no quote
+PASS V4 quote from a document not in the request -> unverified/quoteDocNotReturned
+  status=unverified reason=quoteDocNotReturned cites=doc-a-c01 | quote document doc-b not among returned chunks
+PASS V5 quote is a substring, not the cited span -> unverified/quoteNotExactSpan
+  status=unverified reason=quoteNotExactSpan cites=doc-a-c01 | claim quote is not an exact span of any returned chunk
+PASS V6 quote from a non-returned chunk in the same document -> quoteNotExactSpan
+  status=unverified reason=quoteNotExactSpan cites=doc-a-c01 | claim quote is not an exact span of any returned chunk
+PASS V7 empty/whitespace/absent quotes all fail closed
+  status=checkPassed reason=- cites=- | empty=noBinding whitespace=noBinding absent=noBinding
+PASS V8 quote document not returned at all -> quoteDocNotReturned
+  status=unverified reason=quoteDocNotReturned cites=doc-a-c01 | quote document doc-b not among returned chunks
+PASS V9 replaced document, same length, stale pin -> pinMismatch
+  status=unverified reason=pinMismatch cites=- | chunk doc-a-c01: pinMismatch
+PASS V10 deleted document -> documentMissing
+  status=unverified reason=documentMissing cites=- | chunk doc-a-c01: documentMissing
+PASS V11 stale index (older revision) -> chunkDigestMismatch
+  status=unverified reason=chunkDigestMismatch cites=- | chunk doc-a-c01: chunkDigestMismatch
+PASS V12 tampered store AND tampered index, stale pin -> pinMismatch
+  status=unverified reason=pinMismatch cites=- | chunk doc-a-c01: pinMismatch
+PASS V13 unpinned document -> pinMismatch (fail closed)
+  status=unverified reason=pinMismatch cites=- | chunk doc-a-c01: pinMismatch
+PASS V14 index textHash disagrees with its own text -> chunkDigestMismatch
+  status=unverified reason=chunkDigestMismatch cites=- | chunk doc-a-c01: chunkDigestMismatch
+PASS V15 offset past end of document -> offsetInvalid
+  status=unverified reason=offsetInvalid cites=- | chunk doc-a-c02: offsetInvalid
+PASS V16 chunk id absent from index -> chunkMissing
+  status=unverified reason=chunkMissing cites=- | chunk doc-a-c99 not in index
+PASS V17 duplicate chunk ids -> rejected/requestRejected
+  status=rejected reason=requestRejected cites=- | duplicate chunk ids in request
+PASS V18 request with no chunks -> unverified/noProvenance
+  status=unverified reason=noProvenance cites=- | request carries no chunks
+PASS R1 restore pinned store and rebuild index -> supported (recovery)
+  status=supported reason=- cites=doc-a-c01
+PASS R2 determinism: two runs produce the same result tuple
+  status=checkPassed reason=- cites=doc-a-c02 | two runs identical
+
+23/23 executable pass, 0 fail
+
+LIMIT no entailment: a claim that quotes the span verbatim is 'supported' even if the span does not say what the claim says. Provenance is not truth.
+LIMIT in-memory store: no disk, permissions, or trusted time; the pin stands in for an out-of-band manifest.
+LIMIT naive chunking: paragraphs only, no embeddings/ranking/dedup; retrieval is a supplied chunk-id list, not a search.
+LIMIT text-level: UTF-8 hashing of a canonicalized string; no NFC/NFKC, no locale handling, no binary or encoded documents.

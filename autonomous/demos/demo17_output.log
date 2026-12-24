@@ -1,0 +1,49 @@
+demo17_claim_quote_gap.py -- claim vs. passage: the surface half of type B
+  docs pinned: 4  chunks: 6
+  trust anchor = pin (out-of-band manifest); the index is rebuilt and never trusted
+  fixtures are SYNTHETIC strings exercising the mechanism, not real claims
+
+PASS G1 roundtrip: index rebuilt from store is identical
+  status= reason=- | index rebuilt identical (6 chunks, sha ef74d2af0b5f)
+PASS G2 CRLF transport does not change the digest
+  status=supported reason=- | CRLF store, pin equal, V1 -> supported/-
+PASS G3 empty document rejected at index time
+  status= reason=- | empty document contributes no chunks (index 6 chunks == 6)
+PASS V1 good document, exact quote, claim agrees on surface -> supported
+  status=supported reason=- | exact quote, claim agrees on surface -> supported
+PASS V2 claim adds a number the passage lacks (12 tasks) -> gapNumberMismatch
+  status=unverified reason=gapNumberMismatch | claim adds 12 tasks the passage never states -> unverified/gapNumberMismatch
+PASS V3 claim adds an entity the passage lacks (Pythia-7) -> gapEntityMismatch
+  status=unverified reason=gapEntityMismatch | claim adds Pythia-7 the passage never names -> unverified/gapEntityMismatch
+PASS V4 claim adds a year the passage lacks (2024) -> gapNumberMismatch
+  status=unverified reason=gapNumberMismatch | claim adds 2024 the passage never states -> unverified/gapNumberMismatch
+PASS V5 claim rephrases instead of containing its quote -> quoteNotInClaim
+  status=unverified reason=quoteNotInClaim | claim rephrases the quote instead of containing it -> unverified/quoteNotInClaim
+PASS V6 quote document not returned -> quoteDocNotReturned
+  status=unverified reason=quoteDocNotReturned | quote from doc-c with only doc-a returned -> unverified/quoteDocNotReturned
+PASS T1 same-length tamper with stale pin -> pinMismatch (control: checks are not vacuous)
+  status=unverified reason=pinMismatch | same-length edit with stale pin -> unverified/pinMismatch
+PASS V8 no chunks in the request -> noProvenance
+  status=unverified reason=noProvenance | empty request -> unverified/noProvenance
+PASS V9 claim adds framing around the quote -> supported
+  status=supported reason=- | quote embedded in a longer claim -> supported/-
+PASS V10 all-caps acronym and hyphenated proper noun in the claim -> supported
+  status=supported reason=- | MMLU / X-7 matched in the claim -> supported/-
+PASS V11 quote from the second chunk -> supported
+  status=supported reason=- | quote from the second chunk -> supported/-
+PASS V12 quote with extra whitespace/newlines -> supported
+  status=supported reason=- | extra whitespace/newlines in the quote -> supported/-
+PASS R1 restore pinned store and rebuild index -> supported (recovery)
+  status=supported reason=- | restored store + rebuilt index -> supported/-
+PASS R2 determinism: two full evaluations identical
+  status=deterministic reason=- | two full evaluations identical (15 cases each)
+
+17/17 executable pass, 0 fail
+
+LIMIT no entailment: a claim that quotes the passage and matches every number
+  and named entity is still only surface-matched; paraphrase, hedging, scope
+  and negation are not read. Surface match is necessary, not sufficient.
+LIMIT entity detection is a regex over capitalization/hyphens/all-caps; it is
+  not a NER model and will miss some real entities and invent a few.
+LIMIT numbers are literal tokens; 'about 71%' or '71 to 72%' is not understood.
+LIMIT synthetic fixtures: the mechanism is tested, not any real citation.
