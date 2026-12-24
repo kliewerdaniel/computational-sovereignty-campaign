@@ -664,3 +664,51 @@
    read-only, vision 404 insufficient credits, Vox :7860 down, Firecrawl 410).
    No visual and no brand-cover-derived identity: the skill's palette/motif
    precondition is still unmet, so nothing unverified entered any publish set.
+
+   ## Cycle 17 - 2026-12-24
+
+   1. **Live thread re-check (HN 50951571, "The rise and fall of hallucinated citations").**
+      Story: 120 points, 37 descendants, 15 alive top-level. `50987445` by
+      pratikdeoghare (2026-12-21 08:07 UTC) poses the A/B split and asks the rate of B.
+      `51001472` by 4d4m (2026-12-22 03:37 UTC): "Anybody else happy to see this problem
+      largely solved?" `50990112` by apwheele (2026-12-21 13:10 UTC) links
+      veruscite.com/hallucinations and says papers are added almost daily, with peer-review
+      lag. `50990244` by jmathai is about trusting AI companies, not usable here.
+      OPP-36 stays draft-held; the reply draft in `social/posts-cycle17.md` was corrected
+      with the real parent id/author (it had said "author deleted", which was wrong).
+
+   2. **demo17 (claim vs. passage surface gaps) built, run, and verified.**
+      17 executable checks, 0 fail, exit 0; two full runs byte-identical
+      (`demo17_output.log` vs a second run, diff clean). Coverage: binding to exactly one
+      returned chunk with a matching pin (`noBinding`, `quoteDocNotReturned`,
+      `pinMismatch`, `quoteNotExactSpan`), `quoteNotInClaim`, `gapNumberMismatch`,
+      `gapEntityMismatch`, plus four golden controls (roundtrip, CRLF digest stability,
+      empty-document rejection, and the T1 same-length tamper with a stale pin proving the
+      checks are not vacuous). R2 is the determinism control.
+      Two real defects found on first run and fixed before shipping:
+      - V2-V4 originally substituted a number/entity *inside* the quote, so the claim no
+        longer contained its own quote and the wrong gate (`quoteNotInClaim`) fired first.
+        The cases now append a fabricated fact to an accurate quote, which is the realistic
+        failure and exercises the gap check.
+      - Numbers were extracted before entities, so the `7` in `Pythia-7` counted as a number
+        and produced a spurious `gapNumberMismatch`. Hyphenated tokens are masked first.
+      The docstring states plainly that entailment is not tested and that an LLM judge has
+      the same limitation, so the demo does not overclaim what a deterministic checker
+      certifies.
+
+   3. **New opportunity: OPP-38 (VerusCite, type B reference-list half).**
+      Live page read: 252 catalogued papers / 1,796 hallucinated citations; definition
+      includes fabricated works and references that mix metadata from different real
+      sources; per-paper example (153 of 189 in-text citations identified). Not an open
+      question thread, so no reply; it enters the 50951571 reply draft as scale for the
+      metadata-mixing half. OPP-37 remains no-contribution (would be drive-by).
+
+   4. **Channel write paths re-probed (live calls).** `xurl` absent; X API 401 (no bearer
+      in env); `api.bsky.app/x/app.bsky.feed.search` 404; Discourse JSON 404; GitHub
+      `gh` logged in as kliewerdaniel (keyring) - the only write path, exercised by the
+      push at the end of this cycle; HN read works. Nothing is staged for posting.
+
+   5. **State.** demo16 (23/23) and demo17 (17/17) are the cycle's verified artifacts;
+      OPP CSV is 37 rows / 11 fields with OPP-38 added and OPP-36 observed_results
+      extended; METRICS gains a demo17 row; asset index regenerated. Nothing published,
+      $0.
