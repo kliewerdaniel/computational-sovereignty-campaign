@@ -1,0 +1,57 @@
+demo18_source_currency.py -- source currency: the gate the quote check cannot see
+  manifest entries: 3  (trusted input, as demo17's pins are)
+  output: current | reissueRequired | obsolete | expired | unknown
+  fixtures are SYNTHETIC ids/strings, exercising the mechanism only
+
+PASS C1  current revision, snapshot before expiry
+  status=current reason=- | cite current rev 2, snapshot before expiry -> current/-
+PASS C2  digest changed after the cited revision
+  status=reissueRequired reason=digestChanged | cite rev 1 after a digest change -> reissueRequired/digestChanged
+PASS C3  newer revision exists, cited section untouched
+  status=current reason=- | rev 2 changed section 11 only, cite rev 1 section 5 -> current/-
+PASS C4  newer revision touched the cited section
+  status=reissueRequired reason=affectedSection | rev 2 changed section 11, cite it -> reissueRequired/affectedSection
+PASS C5  snapshot after expiry
+  status=expired reason=expired | snapshot 2027-07-01 after 2027-06-18 expiry -> expired/expired
+PASS C6  snapshot equal to expiry (inclusive)
+  status=current reason=- | snapshot == expiry date -> current/-
+PASS C7  unparseable snapshot
+  status=unknown reason=unknownSnapshot | unparseable snapshot -> unknown/unknownSnapshot
+PASS C8  spec id not in manifest
+  status=unknown reason=unknownSpec | spec id not in manifest -> unknown/unknownSpec
+PASS C9  revision not in manifest history
+  status=unknown reason=unknownRevision | rev 9 not in manifest -> unknown/unknownRevision
+PASS C10 cited revision in the future
+  status=unknown reason=revisionInFuture | cite rev 3 while current is 2 -> unknown/revisionInFuture
+PASS C11 artifact declares no sections
+  status=unknown reason=noSectionsDeclared | no sections declared -> unknown/noSectionsDeclared
+PASS C12 section not in manifest
+  status=unknown reason=unknownSection | section 9 not in manifest -> unknown/unknownSection
+PASS C13 malformed artifact
+  status=unknown reason=malformedArtifact | artifact is None -> unknown/malformedArtifact
+PASS C14 determinism: same input twice
+  status=- reason=- | same input twice -> identical reissueRequired/digestChanged
+PASS C15 obsoleted spec
+  status=obsolete reason=obsoleteSpec | obsoleted spec -> obsolete/obsoleteSpec
+PASS C16 bundle with one stale artifact
+  status=blocked reason=artifact[1] affectedSection/revision(s) after the cited revision touched: 11 | one stale in a two-artifact bundle -> artifact[1] affectedSection/revision(s) after the cited revision touched: 11
+PASS C17 claimed canonicalization not defined for cited rev
+  status=unknown reason=canonicalizationUndeclared | claimed canon not defined for cited rev -> unknown/canonicalizationUndeclared
+PASS C18 current revision citing the sections it changed
+  status=current reason=- | current rev cites the two sections it changed -> current/-
+PASS C19 second spec at its own expiry
+  status=current reason=- | second spec at its own expiry -> current/-
+PASS C20 older revision current for an untouched section
+  status=current reason=- | cite rev 1 for untouched section 5, rev 2 current -> current/-
+PASS C21 defense in depth: demo17 passes, currency refuses
+  status=reissueRequired reason=digestChanged | demo17 supported/- on the pinned rev-1 text; currency reissueRequired/digestChanged
+
+21/21 executable pass, 0 fail
+
+LIMIT the manifest is trusted input: a manifest that is itself stale
+  cannot be detected here, only by an out-of-band refresh.
+LIMIT a revision that changes text but not a listed section id is invisible;
+  the manifest must map revisions to sections or this gate is blind.
+LIMIT no text, no signatures, no network: this is a gate over declared
+  metadata, not an evidence collector.
+LIMIT synthetic fixtures: the mechanism is tested, not any real draft.
