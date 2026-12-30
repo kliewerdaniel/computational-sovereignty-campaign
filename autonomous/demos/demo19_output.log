@@ -1,0 +1,59 @@
+demo19_manifest_audit.py -- audit the manifest the currency gate trusts
+  audit -> pass | fail with named findings (never repairs)
+  pairs with demo18_source_currency.py; fixtures are SYNTHETIC ids
+
+PASS A1  demo18's manifest audits clean
+  status=pass reason=- | demo18 SPECS -> pass (0 findings)
+PASS A2  manifest is not an object
+  status=fail reason=manifestNotObject | None -> fail/manifestNotObject
+PASS A3  manifest is empty
+  status=fail reason=manifestNotObject | {} -> fail/manifestNotObject
+PASS A4  spec id is empty
+  status=fail reason=specIdEmpty | empty spec id -> specIdEmpty
+PASS A5  required field missing
+  status=fail reason=missingField | missing 'changes' -> missingField
+PASS A6  current_rev is zero
+  status=fail reason=currentRevInvalid | current_rev 0 -> currentRevInvalid
+PASS A7  current_rev is a bool (int subclass)
+  status=fail reason=currentRevInvalid | current_rev True -> currentRevInvalid
+PASS A8  expiry is not YYYY-MM-DD
+  status=fail reason=expiryNotDate | expiry 18/12/2027 -> expiryNotDate
+PASS A9  duplicate section id
+  status=fail reason=sectionsDuplicated | duplicate section -> sectionsDuplicated
+PASS A10 current revision missing from canonicalization
+  status=fail reason=revisionGapInHistory | current rev 2 missing from canonicalization -> revisionGapInHistory
+PASS A11 changes key on rev 1 (no predecessor)
+  status=fail reason=changesKeyOutOfRange | changes key 1 -> changesKeyOutOfRange
+PASS A12 changes key above current revision
+  status=fail reason=changesKeyOutOfRange | changes key 3 (current 2) -> changesKeyOutOfRange
+PASS A13 change references a phantom section
+  status=fail reason=changedSectionUnknown | change to phantom section 9 -> changedSectionUnknown
+PASS A14 active I-D spec past expiry
+  status=fail reason=activeSpecExpired | I-D spec expired 2026-12-01 -> activeSpecExpired
+PASS A15 obsoleted spec past expiry is acceptable
+  status=pass reason=- | Obsoleted spec past expiry -> pass
+PASS A16 published revision above current is allowed
+  status=pass reason=- | rev 3 published, current 2 -> pass
+PASS A17 canonicalization value not a string
+  status=fail reason=canonicalizationInvalidValue | canon rev 2 = 42 -> canonicalizationInvalidValue
+PASS A18 canonicalization key zero
+  status=fail reason=canonicalizationInvalidKey | canon key 0 -> canonicalizationInvalidKey, revisionGapInHistory
+PASS A19 changes value is not a collection
+  status=fail reason=changesNotCollection | changes value is a string -> changesNotCollection
+PASS A20 the hole makes demo18 over-report; audit refuses first
+  status=reissueRequired reason=digestChanged | audit fail/revisionGapInHistory but demo18 says reissueRequired/digestChanged for a current artifact
+PASS A21 audit is deterministic
+  status=fail reason=- | same gapped manifest twice -> identical fail
+PASS A22 clean manifest still yields current (no over-blocking)
+  status=current reason=- | clean manifest, untouched section -> current/-
+
+22/22 executable pass, 0 fail
+
+LIMIT structural and internal consistency only: no registry, no
+  network, no proof that a manifest matches reality. A manifest can
+  be perfect here and still be out of date; only an out-of-band
+  refresh can say that. demo18 keeps that limit too.
+LIMIT cannot detect a revision that changed text but was never listed
+  as a change -- the audit needs the change map to exist.
+LIMIT fixtures are SYNTHETIC ids/strings; the mechanism is tested,
+  not any real draft.

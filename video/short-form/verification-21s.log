@@ -1,0 +1,39 @@
+verification-21s.log -- Reels/Shorts trim of verification-30s.mp4, cut at 21.0s
+Run: 2026-12-30 (cycle 19), host: macOS 27.3, ffmpeg/ASR local, no spend.
+
+Why 21.0s and not 20.0s
+  The 20.0s prefix was REJECTED before shipping. faster-whisper on the 30s audio
+  puts the final CTA segment at 16.92-20.80s:
+    "Computational sovereignty by Daniel Kliewer, Chapter 1 is free."
+  A 20.0s cut therefore chops the last word ("free.") mid-utterance. The 21.0s
+  cut keeps the full CTA (ends 20.92s) and stops before the black tail (the
+  30s source is black from ~21.0s to 23.17s).
+
+Commands and observed results
+  1) ffprobe video/short-form/verification-21s.mp4
+       codec_name=h264, 1080x1920, r_frame_rate=24/1, nb_frames=504,
+       duration=21.000000, size=622216
+       audio: aac (906 frames), 44.1kHz mono (as in the source)
+  2) full decode: ffmpeg -i verification-21s.mp4 -f null - -> exit 0, no errors
+  3) ASR (faster-whisper small.en, local) of the extracted audio:
+       [0.00-5.00]   It proves where a directive came from and that the bytes are intact.
+       [5.00-8.32]   It does not prove the directive was safe to run.
+       [8.32-11.96]  Verification, not trust, is the product.
+       [11.96-12.80] Who signed it?
+       [12.80-16.84] Are the bytes intact and does the policy allow it?
+       [16.84-20.92] Computational sovereignty by Daniel Clewer, Chapter 1 is free.
+     The final segment ends at 20.92s with "free." intact. (ASR renders the author
+     name "Clewer"; the known author is Kliewer -- a transcription artifact, not
+     a video defect. The text in the video is the verified title/author line.)
+  4) frame match against the source at the same timestamps (PIL, RGB mean abs diff):
+       0s 0.14   5s 0.17   10s 0.06   15s 0.19   20s 0.16   20.9s 0.16
+     All below 0.2/255: re-encode noise only, no content change. The 21.0s file
+     is a true prefix of the 30s source with the CTA intact.
+  5) last frame (20.9s) is the CTA card, not black (mean 20.5, same as source).
+
+Notes
+  - Nothing is published. This is a local-file artifact for the Reels/Shorts
+    format; no upload credentials were verified this run.
+  - $0 spent. Amazon units NOT inferred (no analytics access).
+  - The rejected 20.0s file was removed from the working tree so it cannot be
+    shipped by mistake; its defect is recorded here.
